@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+<title id="title">نشان دفتر تاریخ سینما</title>
+<desc id="desc">کلاکت سینمایی الهام‌گرفته از جلد فارسی کتاب تاریخ سینما</desc>
+<rect width="128" height="128" rx="24" fill="#c8efdf"/>
+<rect x="22" y="39" width="84" height="65" rx="7" fill="#24262b"/>
+<path d="M22 39 96 17q7-2 9 5l5 17-82 24-6-17q-2-5 0-7Z" fill="#24262b"/>
+<path d="m31 36 18-5 11 15-18 5Z M63 27l18-5 11 15-18 5Z" fill="#f4f0e5"/>
+<path d="m87 20 9-3q7-2 9 5l3 9-10 3Z" fill="#f4f0e5"/>
+<path d="M31 61h66" stroke="#d7b64f" stroke-width="3" stroke-linecap="round"/>
+<circle cx="64" cy="82" r="13" fill="none" stroke="#d7b64f" stroke-width="4"/>
+<circle cx="64" cy="82" r="4" fill="#d7b64f"/>
+<path d="M43 101h42" stroke="#f4f0e5" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+</svg>
