@@ -60,11 +60,11 @@ async function tmdbFetch(path: string, apiKey: string) {
   return await response.json();
 }
 
-async function searchMovie(query: string, year: number | null, apiKey: string) {
+async function searchMovie(query: string, year: number | null, apiKey: string, language = "en-US") {
   const params = new URLSearchParams({
     query,
     include_adult: "false",
-    language: "en-US",
+    language,
     page: "1",
   });
   if (year) params.set("year", String(year));
@@ -157,7 +157,8 @@ async function searchForFilm(film: any, apiKey: string) {
   if (film.title_fa && !variants.includes(film.title_fa)) variants.push(film.title_fa);
   const all = new Map<number, any>();
   for (const query of variants.slice(0, 3)) {
-    const results = await searchMovie(query, film.release_year || null, apiKey);
+    const language = /[\u0600-\u06FF]/.test(query) ? "fa-IR" : "en-US";
+    const results = await searchMovie(query, film.release_year || null, apiKey, language);
     for (const item of results) if (item?.id) all.set(Number(item.id), item);
     if (all.size >= 8) break;
   }
@@ -217,23 +218,30 @@ Deno.serve(async (req: Request) => {
       })();
     if (!supabaseUrl || !anonKey || !serviceKey) return json({ error: "Supabase function environment is incomplete." }, 500);
 
-    const authorization = req.headers.get("Authorization") || "";
-    if (!authorization.startsWith("Bearer ")) return json({ error: "Authentication required." }, 401);
-    const authClient = createClient(supabaseUrl, anonKey, {
-      global: { headers: { Authorization: authorization } },
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
-    const { data: userResult, error: authError } = await authClient.auth.getUser();
-    if (authError || !userResult.user) return json({ error: "Invalid session." }, 401);
-
     const db = createClient(supabaseUrl, serviceKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
-    const { data: apiKey, error: keyError } = await db.rpc("get_tmdb_api_key");
-    if (keyError || !apiKey) return json({ error: "TMDB API key is not configured in Supabase Vault." }, 500);
-
     const body = await req.json();
     const action = String(body.action || "");
+    const runnerHeader = req.headers.get("x-cinema-runner") || "";
+    let internalRunner = false;
+    if (["enrich_batch", "retry_batch", "apply_match"].includes(action) && runnerHeader) {
+      const { data: runnerKey, error: runnerError } = await db.rpc("get_tmdb_catalog_runner_key");
+      internalRunner = !runnerError && !!runnerKey && runnerHeader === runnerKey;
+    }
+    if (!internalRunner) {
+      const authorization = req.headers.get("Authorization") || "";
+      if (!authorization.startsWith("Bearer ")) return json({ error: "Authentication required." }, 401);
+      const authClient = createClient(supabaseUrl, anonKey, {
+        global: { headers: { Authorization: authorization } },
+        auth: { persistSession: false, autoRefreshToken: false },
+      });
+      const { data: userResult, error: authError } = await authClient.auth.getUser();
+      if (authError || !userResult.user) return json({ error: "Invalid session." }, 401);
+    }
+
+    const { data: apiKey, error: keyError } = await db.rpc("get_tmdb_api_key");
+    if (keyError || !apiKey) return json({ error: "TMDB API key is not configured in Supabase Vault." }, 500);
     if (action === "search") {
       const filmId = Number(body.film_id);
       if (!Number.isInteger(filmId) || filmId <= 0) return json({ error: "film_id is required." }, 400);
@@ -253,12 +261,56 @@ Deno.serve(async (req: Request) => {
       return json({ film: result });
     }
 
+    if (action === "retry_batch") {
+      const { data: films, error: filmsError } = await db.from("films")
+        .select("id,title_original,title_fa,release_year")
+        .in("tmdb_match_status", ["needs_review", "not_found"])
+        .lt("tmdb_retry_count", 1)
+        .order("id", { ascending: true })
+        .limit(Math.min(Math.max(Number(body.batch_size) || 5, 1), 10));
+      if (filmsError) throw filmsError;
+      let matched = 0, needsReview = 0, notFound = 0, failed = 0;
+      for (const film of (films || [])) {
+        try {
+          const results = await searchForFilm(film, apiKey);
+          if (!results.length) {
+            await persistCandidates(db, film.id, [], "not_found", null);
+            notFound++;
+          } else {
+            const { ranked, top, confident } = rankCandidates(film, results);
+            if (confident && top) {
+              await saveDetails(db, film.id, Number(top.movie.id), apiKey, Number(top.score.toFixed(3)));
+              matched++;
+            } else {
+              await persistCandidates(db, film.id, ranked, "needs_review", top ? Number(top.score.toFixed(3)) : null);
+              needsReview++;
+            }
+          }
+          await db.from("films").update({ tmdb_retry_count: 1 }).eq("id", film.id);
+        } catch (error) {
+          failed++;
+          await db.from("films").update({
+            tmdb_match_status: "error",
+            tmdb_last_error: String(error?.message || error).slice(0, 500),
+            tmdb_checked_at: new Date().toISOString(),
+            tmdb_retry_count: 1,
+          }).eq("id", film.id);
+        }
+      }
+      const { count, error: countError } = await db.from("films")
+        .select("id", { count: "exact", head: true })
+        .in("tmdb_match_status", ["needs_review", "not_found"])
+        .lt("tmdb_retry_count", 1);
+      if (countError) throw countError;
+      return json({ processed: (films || []).length, matched, needs_review: needsReview, not_found: notFound, failed, remaining: count || 0 });
+    }
+
     if (action === "enrich_batch") {
       const { data: films, error: filmsError } = await db.from("films")
         .select("id,title_original,title_fa,release_year")
-        .eq("tmdb_match_status", "not_checked")
+        .or("tmdb_match_status.eq.not_checked,and(tmdb_match_status.eq.needs_review,tmdb_checked_at.is.null),and(tmdb_match_status.eq.not_found,tmdb_checked_at.is.null)")
         .order("id", { ascending: true })
-        .limit(10);
+        .limit(Math.min(Math.max(Number(body.batch_size) || 10, 1), 30));
       if (filmsError) throw filmsError;
       let matched = 0, needsReview = 0, notFound = 0, failed = 0;
       for (const film of (films || [])) {
@@ -288,7 +340,7 @@ Deno.serve(async (req: Request) => {
       }
       const { count, error: countError } = await db.from("films")
         .select("id", { count: "exact", head: true })
-        .eq("tmdb_match_status", "not_checked");
+        .or("tmdb_match_status.eq.not_checked,and(tmdb_match_status.eq.needs_review,tmdb_checked_at.is.null),and(tmdb_match_status.eq.not_found,tmdb_checked_at.is.null)");
       if (countError) throw countError;
       return json({
         processed: (films || []).length,
