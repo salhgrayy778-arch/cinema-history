@@ -43,6 +43,7 @@
     <section id="page-dashboard" class="page">
       <div class="page-head"><div><h2>نمای کلی مطالعه</h2><p>گزارش مسیر مطالعه و فعالیت‌های ثبت‌شده</p></div><span id="syncState" class="sync-line">در انتظار اتصال</span></div>
       <div class="hero"><div class="hero-title">تاریخ سینما</div><p>مطالعه دقیق کتاب، تماشای هدفمند فیلم‌ها و ثبت تحلیل‌های شخصی.</p><div class="row" style="justify-content:space-between;margin-top:9px"><span style="font-size:11px">پیشرفت صفحات یکتا</span><strong id="dashPercent">۰٪</strong></div><div class="progress-track"><div id="dashFill" class="progress-fill"></div></div><div id="progressHint" class="muted" style="color:#d7e0d6;margin-top:6px"></div></div>
+      <div class="panel"><div class="panel-head"><h3>مبنای محاسبه پیشرفت</h3></div><form id="pageTotalForm" class="row"><div class="field" style="flex:1;min-width:180px"><label for="pageTotal">تعداد صفحات چاپی قابل مطالعه</label><input id="pageTotal" type="number" min="1" required value="936"></div><button class="btn primary" type="submit">ذخیره مبنا</button></form><p class="muted">عدد اولیه ۹۳۶ از تنظیم نسخه قبلی دفتر حفظ شده است؛ پس از تطبیق صفحه‌بندی ترجمه فارسی می‌توانی آن را اصلاح کنی.</p></div>
       <div class="stats"><div class="stat"><small>صفحات یکتای ثبت‌شده</small><strong id="statPages">۰</strong></div><div class="stat"><small>جلسات مطالعه</small><strong id="statSessions">۰</strong></div><div class="stat"><small>فصل‌های تکمیل‌شده</small><strong id="statChapters">۰</strong></div><div class="stat"><small>فیلم‌های تماشا‌شده</small><strong id="statFilms">۰</strong></div></div>
       <div class="panel"><div class="panel-head"><h3>آخرین فعالیت‌ها</h3></div><div id="recentList" class="list"><div class="empty">هنوز فعالیتی ثبت نشده است.</div></div></div>
       <div class="panel"><div class="panel-head"><h3>یادآوری مطالعه</h3></div><p class="muted">هر جلسه را با شماره صفحات چاپی کتاب ثبت کن. شماره صفحات فایل PDF با شماره صفحات چاپی یکی فرض نمی‌شود.</p></div>
@@ -82,7 +83,7 @@ const fa = n => Number(n || 0).toLocaleString('fa-IR');
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const localToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 const client = window.supabase?.createClient ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
-const state = { user:null, book:null, chapters:[], progress:[], sessions:[], notes:[], terms:[], films:[], mentions:[], filmRecords:[], plans:[], tasks:[] };
+const state = { user:null, book:null, settings:null, chapters:[], progress:[], sessions:[], notes:[], terms:[], films:[], mentions:[], filmRecords:[], plans:[], tasks:[] };
 let editingSession = null;
 let lastLoadedUserId = null;
 let loadingPromise = null;
@@ -138,6 +139,7 @@ async function loadAll() {
   loadingPromise=(async()=>{
     const queries = await Promise.all([
       client.from('books').select('*').eq('slug',BOOK).maybeSingle(),
+      client.from('user_book_settings').select('*').eq('user_id',uid).eq('book_slug',BOOK).maybeSingle(),
       client.from('chapters').select('*').eq('book_slug',BOOK).order('chapter_number'),
       client.from('chapter_progress').select('*').eq('user_id',uid),
       client.from('study_sessions').select('*').eq('user_id',uid).eq('book_slug',BOOK).order('study_date',{ascending:false}).order('created_at',{ascending:false}),
@@ -151,7 +153,7 @@ async function loadAll() {
     ]);
     const failed=queries.find(q=>q.error);
     if(failed) throw failed.error;
-    [state.book,state.chapters,state.progress,state.sessions,state.notes,state.terms,state.films,state.mentions,state.filmRecords,state.plans,state.tasks]=queries.map(q=>q.data || []);
+    [state.book,state.settings,state.chapters,state.progress,state.sessions,state.notes,state.terms,state.films,state.mentions,state.filmRecords,state.plans,state.tasks]=queries.map(q=>q.data || []);
     if (!state.book) throw new Error('رکورد کتاب در جدول books پیدا نشد.');
     renderAll(); $('syncState').textContent='همگام‌سازی انجام شد';
   })().catch(error=>{ $('syncState').textContent='خطا در همگام‌سازی'; toast('خطا در دریافت اطلاعات: '+error.message); throw error; }).finally(()=>{loadingPromise=null;});
@@ -171,7 +173,8 @@ function renderAll() {
 }
 function renderDashboard() {
   const pages=uniquePageCount();
-  const total=Number(state.book?.printed_page_count || TOTAL_PRINTED_PAGES);
+  const total=Number(state.settings?.printed_page_count || state.book?.printed_page_count || TOTAL_PRINTED_PAGES);
+  $('pageTotal').value=total;
   const percent=total ? Math.min(100,Math.round(pages/total*100)) : 0;
   $('statPages').textContent=fa(pages); $('statSessions').textContent=fa(state.sessions.length);
   $('statChapters').textContent=fa(state.progress.filter(p=>p.status==='completed').length);
@@ -237,6 +240,7 @@ async function saveChapterStatus(chapterId,status) {
 
 $('authForm').addEventListener('submit',sendMagicLink);
 $('signOutBtn').addEventListener('click',async()=>{const {error}=await client.auth.signOut();if(error)toast(error.message);else toast('از حساب خارج شدی.');});
+$('pageTotalForm').addEventListener('submit',async event=>{event.preventDefault();const total=Number($('pageTotal').value);if(!Number.isInteger(total)||total<1){toast('تعداد صفحات باید یک عدد صحیح بزرگ‌تر از صفر باشد.');return;}const {error}=await client.from('user_book_settings').upsert({user_id:state.user.id,book_slug:BOOK,printed_page_count:total,updated_at:new Date().toISOString()},{onConflict:'user_id,book_slug'});if(error)toast('ذخیره مبنای پیشرفت ناموفق بود: '+error.message);else{await loadAll();toast('مبنای پیشرفت ذخیره شد.');}});
 $('nav').addEventListener('click',event=>{const button=event.target.closest('button[data-page]');if(!button)return;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b===button));document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$('page-'+button.dataset.page).classList.remove('hidden');});
 $('chapterList').addEventListener('change',event=>{const select=event.target.closest('[data-chapter-status]');if(select)saveChapterStatus(select.dataset.chapterStatus,select.value);});
 
@@ -284,6 +288,11 @@ async function importLegacyObject(old, markerKey) {
     const {error}=await client.from('study_sessions').upsert(row,{onConflict:'user_id,legacy_id'});
     if(error) throw error;
   }
+  const oldTotal=Number(old.total);
+  if(Number.isInteger(oldTotal) && oldTotal>0) {
+    const {error}=await client.from('user_book_settings').upsert({user_id:state.user.id,book_slug:BOOK,printed_page_count:oldTotal,updated_at:new Date().toISOString()},{onConflict:'user_id,book_slug'});
+    if(error) throw error;
+  }
   const oldTopics=Array.isArray(old.chapters)?old.chapters:[];
   for(const topic of oldTopics) {
     if(typeof topic!=='string' || !topic.trim()) continue;
@@ -305,7 +314,7 @@ async function importLegacyIfPresent() {
 }
 
 function downloadJson(name,data) { const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url); }
-$('exportBtn').addEventListener('click',()=>{const backup={format:'cinema-history-notebook-backup',version:1,exported_at:new Date().toISOString(),book:state.book,sessions:state.sessions,chapter_progress:state.progress,notes:state.notes,glossary_terms:state.terms,film_user_records:state.filmRecords,daily_study_plans:state.plans,daily_study_tasks:state.tasks};downloadJson('cinema-history-backup-'+localToday()+'.json',backup);toast('نسخه پشتیبان آماده شد.');});
+$('exportBtn').addEventListener('click',()=>{const backup={format:'cinema-history-notebook-backup',version:1,exported_at:new Date().toISOString(),book:state.book,settings:state.settings,sessions:state.sessions,chapter_progress:state.progress,notes:state.notes,glossary_terms:state.terms,film_user_records:state.filmRecords,daily_study_plans:state.plans,daily_study_tasks:state.tasks};downloadJson('cinema-history-backup-'+localToday()+'.json',backup);toast('نسخه پشتیبان آماده شد.');});
 $('importBtn').addEventListener('click',()=>$('backupFile').click());
 $('backupFile').addEventListener('change',async event=>{
   const file=event.target.files?.[0];if(!file)return;
@@ -317,6 +326,7 @@ $('backupFile').addEventListener('change',async event=>{
     } else if(data.format==='cinema-history-notebook-backup' && data.version===1) {
       if(!confirm('اطلاعات پشتیبان به داده‌های فعلی اضافه می‌شود؛ موارد موجود حذف نخواهند شد. ادامه می‌دهی؟'))return;
       const uid=state.user.id;
+      if(data.settings?.printed_page_count) { const result=await client.from('user_book_settings').upsert({...data.settings,user_id:uid,book_slug:BOOK,updated_at:new Date().toISOString()},{onConflict:'user_id,book_slug'});if(result.error)throw result.error; }
       for(const s of data.sessions||[]) { const row={...s,user_id:uid,legacy_id:`backup-${s.id||s.legacy_id||`${s.study_date}-${s.page_start}-${s.page_end}`}`};delete row.id;delete row.created_at;const result=await client.from('study_sessions').upsert(row,{onConflict:'user_id,legacy_id'});if(result.error)throw result.error; }
       for(const p of data.chapter_progress||[]) { const result=await client.from('chapter_progress').upsert({...p,user_id:uid,updated_at:new Date().toISOString()},{onConflict:'user_id,chapter_id'});if(result.error)throw result.error; }
       for(const n of data.notes||[]) { const row={...n,user_id:uid};delete row.id;delete row.created_at;delete row.study_session_id;const result=await client.from('notes').insert(row);if(result.error)throw result.error; }
