@@ -150,6 +150,23 @@ html[data-theme="navy"] .hero{background:linear-gradient(125deg,#263e55 0%,#4262
 .top-actions{gap:8px;flex-wrap:wrap}
 @media(max-width:700px){.theme-control{width:100%;justify-content:space-between}.theme-control select{flex:1}.top-actions{width:100%}}
 
+
+/* Full-length reading and writing for personal notes and film analyses. */
+.field textarea{min-height:132px;height:auto;line-height:2;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:hidden;resize:vertical}
+.field textarea[data-film-analysis],.field textarea[data-film-screenplay]{min-height:190px}
+.field textarea#noteContent,.field textarea#termDefinition{min-height:210px}
+.item-body{font-size:13px;line-height:2.05;white-space:pre-wrap;overflow-wrap:anywhere;max-height:none;overflow:visible}
+.fulltext-open{display:inline-flex;align-items:center;gap:5px;margin:2px 0 7px;padding:5px 9px;border:1px solid var(--line);border-radius:7px;background:var(--soft);color:var(--green);font-size:10px;font-weight:700}
+.fulltext-modal{position:fixed;inset:0;z-index:1000;background:rgba(15,27,22,.72);display:flex;align-items:center;justify-content:center;padding:18px}
+.fulltext-modal.hidden{display:none!important}
+.fulltext-dialog{width:min(920px,100%);height:min(88vh,900px);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 80px rgba(0,0,0,.28);display:flex;flex-direction:column;overflow:hidden}
+.fulltext-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--soft)}
+.fulltext-head strong{font-size:14px}
+.fulltext-hint{font-size:10px;color:var(--muted)}
+#fullTextEditor{direction:rtl;text-align:right;flex:1;min-height:0;width:100%;padding:22px;border:0;outline:0;resize:none;background:var(--paper);color:var(--ink);font:14px/2.2 Vazirmatn,Tahoma,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.fulltext-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;border-top:1px solid var(--line)}
+@media(max-width:600px){.fulltext-modal{padding:7px}.fulltext-dialog{height:94vh;border-radius:10px}.fulltext-head,.fulltext-actions{padding:11px}.fulltext-hint{display:none}#fullTextEditor{padding:15px;font-size:13px}}
+
 </style>
 </head>
 <body>
@@ -911,6 +928,60 @@ if (!client) {
   }).catch(error=>toast('خطای اتصال حساب: '+error.message));
 }
 $('sessionDate').value=localToday();$('planDate').value=localToday();$('taskDate').value=localToday();
+
+/* Expand any long note, reflection or film analysis into a full-screen editor. */
+let fullTextTarget=null;
+function resizeStudyTextarea(el){
+  if(!el||el.id==='fullTextEditor')return;
+  el.style.height='auto';
+  el.style.height=Math.max(el.scrollHeight,el.classList.contains('')?0:0)+'px';
+}
+function closeFullTextEditor(){
+  $('fullTextModal').classList.add('hidden');
+  fullTextTarget=null;
+}
+function installFullTextEditors(){
+  document.querySelectorAll('.field textarea').forEach(area=>{
+    if(area.dataset.fullTextReady)return;
+    area.dataset.fullTextReady='1';
+    const label=area.closest('.field')?.querySelector('label');
+    const btn=document.createElement('button');
+    btn.type='button';btn.className='fulltext-open';btn.textContent='نمایش و ویرایش در پنجره بزرگ ↗';
+    btn.addEventListener('click',()=>{
+      fullTextTarget=area;
+      $('fullTextTitle').textContent=(label?.textContent||'متن کامل').trim();
+      $('fullTextEditor').value=area.value;
+      $('fullTextModal').classList.remove('hidden');
+      $('fullTextEditor').focus();
+    });
+    if(label)label.insertAdjacentElement('afterend',btn);else area.insertAdjacentElement('beforebegin',btn);
+    area.addEventListener('input',()=>{area.style.height='auto';area.style.height=area.scrollHeight+'px';});
+    area.style.height='auto';area.style.height=area.scrollHeight+'px';
+  });
+}
+$('fullTextEditor').addEventListener('input',()=>{
+  if(fullTextTarget){fullTextTarget.value=$('fullTextEditor').value;fullTextTarget.dispatchEvent(new Event('input',{bubbles:true}));}
+});
+$('fullTextApply').addEventListener('click',()=>{
+  if(fullTextTarget){fullTextTarget.value=$('fullTextEditor').value;fullTextTarget.dispatchEvent(new Event('input',{bubbles:true}));}
+  closeFullTextEditor();
+});
+$('fullTextClose').addEventListener('click',closeFullTextEditor);
+$('fullTextModal').addEventListener('click',event=>{if(event.target===$('fullTextModal'))closeFullTextEditor();});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('fullTextModal').classList.contains('hidden'))closeFullTextEditor();});
+const fullTextObserver=new MutationObserver(()=>installFullTextEditors());
+fullTextObserver.observe(document.body,{childList:true,subtree:true});
+installFullTextEditors();
+
 </script>
+
+<div id="fullTextModal" class="fulltext-modal hidden" role="dialog" aria-modal="true" aria-labelledby="fullTextTitle">
+  <div class="fulltext-dialog">
+    <div class="fulltext-head"><div><strong id="fullTextTitle">متن کامل</strong><div class="fulltext-hint">می‌توانی متن را در فضای بزرگ‌تر بخوانی و ویرایش کنی؛ تغییرات به فرم اصلی منتقل می‌شوند.</div></div><button id="fullTextClose" class="btn" type="button">بستن ×</button></div>
+    <textarea id="fullTextEditor" spellcheck="true" aria-label="متن کامل یادداشت یا تحلیل"></textarea>
+    <div class="fulltext-actions"><span class="fulltext-hint">پس از انتقال متن، دکمه ذخیره فرم اصلی را بزن.</span><button id="fullTextApply" class="btn primary" type="button">ثبت در فرم اصلی</button></div>
+  </div>
+</div>
+
 </body>
 </html>
