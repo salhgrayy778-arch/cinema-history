@@ -137,8 +137,7 @@ function metadataFrom(details: any) {
 
 async function saveDetails(db: any, filmId: number, tmdbId: number, apiKey: string, confidence: number | null) {
   const details = await getDetails(tmdbId, apiKey);
-  const row = metadataFrom(details);
-  row.tmdb_match_confidence = confidence;
+  const row = { ...metadataFrom(details), tmdb_match_confidence: confidence };
   const { data, error } = await db.from("films").update(row).eq("id", filmId)
     .select("id,title_original,title_fa,tmdb_id,tmdb_title,tmdb_release_date,tmdb_poster_path,tmdb_director,tmdb_vote_average,tmdb_url,tmdb_match_status").single();
   if (error) throw error;
