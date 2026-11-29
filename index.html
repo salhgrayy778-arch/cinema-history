@@ -780,8 +780,12 @@ function renderFilms() {
   const watched=state.filmRecords.filter(r=>r.watch_status==='watched').length;
   const needsReview=state.films.filter(f=>f.tmdb_match_status==='needs_review').length;
   const tmdbMatched=state.films.filter(f=>f.tmdb_match_status==='matched').length;
-  const tmdbRemaining=state.films.filter(f=>f.tmdb_match_status==='not_checked'||(['needs_review','not_found'].includes(f.tmdb_match_status)&&!f.tmdb_checked_at)).length;
-  $('tmdbProgress').textContent=`TMDB: ${fa(tmdbMatched)} تطبیق‌شده · ${fa(needsReview)} نیازمند انتخاب · ${fa(tmdbRemaining)} در انتظار بررسی خودکار`;
+  const tmdbNotChecked=state.films.filter(f=>f.tmdb_match_status==='not_checked').length;
+  const tmdbRetryRemaining=state.films.filter(f=>['needs_review','not_found'].includes(f.tmdb_match_status)&&Number(f.tmdb_retry_count||0)<1).length;
+  const tmdbWithPoster=state.films.filter(f=>!!f.tmdb_poster_path).length;
+  $('tmdbProgress').textContent=`TMDB: ${fa(tmdbMatched)} تطبیق‌شده · ${fa(tmdbWithPoster)} پوستر دریافت‌شده · ${fa(needsReview)} نیازمند بازبینی · ${fa(tmdbNotChecked+tmdbRetryRemaining)} در صف بررسی خودکار`;
+  const autoButton=$('tmdbAutoButton');
+  if(autoButton){autoButton.disabled=true;autoButton.textContent='بررسی خودکار در پس‌زمینه فعال است';}
   $('filmCount').textContent=`${fa(arr.length)} عنوان در این فیلتر · ${fa(state.films.length)} عنوان کتاب · ${fa(watched)} تماشا‌شده · ${fa(needsReview)} نیازمند تطبیق`;
   $('filmList').innerHTML=arr.length?arr.map(f=>{
     const record=records.get(Number(f.id));
