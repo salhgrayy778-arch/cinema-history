@@ -16,12 +16,25 @@
 @media(max-width:560px){.shell{padding:13px 10px 35px}.topbar{align-items:flex-start;flex-direction:column}.top-actions{width:100%}.top-actions .btn{flex:1}.nav{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.full{grid-column:auto}.page-head{align-items:flex-start;flex-direction:column}.search{max-width:none}.chapter-row{grid-template-columns:25px minmax(0,1fr)}.chapter-row select{grid-column:2}.task-row{grid-template-columns:1fr}.auth-card{margin:5vh auto;padding:18px}}
 
 .reading-groups{display:flex;flex-direction:column;gap:10px}.reading-part{border:1px solid var(--line);border-radius:9px;background:#fffefa;overflow:hidden}.reading-part>summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f8f6ef}.reading-part>summary::-webkit-details-marker,.chapter-sections>summary::-webkit-details-marker{display:none}.reading-part-title{font-size:12px;font-weight:800}.reading-part-meta{font-size:10px;color:var(--green);white-space:nowrap}.reading-part-body{padding:9px;display:flex;flex-direction:column;gap:9px}.chapter-block{border:1px solid #ece7dc;border-radius:8px;padding:10px;background:#fff}.chapter-block-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.chapter-heading{display:flex;align-items:flex-start;gap:9px;min-width:0}.chapter-no{font-size:13px;font-weight:800;color:var(--green);white-space:nowrap}.chapter-title{font-size:11px;font-weight:700}.chapter-sub{font-size:10px;color:var(--muted)}.chapter-controls{display:flex;align-items:center;gap:7px;flex-shrink:0}.chapter-controls select{width:auto;min-width:116px;padding:5px 7px;font-size:10px}.reading-status{display:inline-block;font-size:9px;padding:2px 8px;border-radius:20px;white-space:nowrap;background:#f0eee7;color:#777}.reading-status.in_progress{background:#fff3d9;color:#8a6422}.reading-status.completed{background:#e5f0e7;color:#2e6740}.chapter-sections{margin-top:9px;border-top:1px solid #f0ede5;padding-top:7px}.chapter-sections>summary{cursor:pointer;list-style:none;color:var(--muted);font-size:10px;padding:2px 0}.section-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}.study-section{border:1px solid var(--line);border-radius:7px;padding:8px;min-width:0;background:#fffefa}.study-section-top{display:flex;justify-content:space-between;align-items:center;gap:5px}.study-section-name{font-size:10px;font-weight:700}.study-section-pages{font-size:11px;font-weight:700;color:var(--green);margin-top:4px}.study-section-count{font-size:9px;color:var(--muted)}.section-track{height:4px;background:#eeeae0;border-radius:10px;overflow:hidden;margin:6px 0}.section-track span{display:block;height:100%;background:#78977f}.study-section-foot{display:flex;justify-content:space-between;align-items:center;gap:5px}.study-section-foot .muted{font-size:9px}.reading-special{border:1px solid var(--line);border-radius:8px;background:#fbfaf5;padding:11px}.reading-special-head{display:flex;justify-content:space-between;align-items:center;gap:10px}@media(max-width:560px){.section-grid{grid-template-columns:1fr}.chapter-block-head{align-items:flex-start;flex-direction:column}.chapter-controls{width:100%;justify-content:space-between}.chapter-controls select{flex:1}.reading-part>summary{align-items:flex-start}.reading-part-meta{font-size:9px}.page-head .row{width:100%}.page-head .row input{min-width:0}}
+
+/* Editorial refinement: quiet, structured and research-oriented. */
+:root{--bg:#f1f0e9;--paper:#fffefa;--ink:#1d2b25;--muted:#707b73;--green:#1f3b31;--green-2:#315548;--line:#e1ded3;--gold:#b99658;--soft:#edf1eb;--shadow:0 12px 30px rgba(22,39,31,.065)}
+body{background:linear-gradient(180deg,#f5f3ed 0%,#eeede6 100%);line-height:1.8}
+.shell{max-width:1420px;padding:26px 26px 58px}
+.topbar{margin-bottom:22px}.mark{width:46px;height:46px;border-radius:12px;background:linear-gradient(145deg,#244638,#172e26);box-shadow:0 5px 14px rgba(24,52,41,.16);border:1px solid #456555}.brand h1{font-size:18px;letter-spacing:-.25px}.brand p{font-size:11px}
+.app{grid-template-columns:224px minmax(0,1fr);gap:20px}.sidebar{border-radius:14px;padding:16px;box-shadow:0 10px 24px rgba(22,39,31,.09);background:linear-gradient(160deg,#203f33,#172f27)}.side-title{font-size:10px;letter-spacing:.5px}.nav{gap:5px}.nav button{padding:10px 12px;border-radius:8px;border-right:2px solid transparent;transition:background .16s ease,border-color .16s ease}.nav button.active{background:#ffffff17;border-right-color:var(--gold);color:#fff}.nav button:hover{background:#ffffff12}
+.page-head{margin-bottom:17px}.page-head h2{font-size:22px;letter-spacing:-.35px}.page-head p{font-size:12px}.hero{position:relative;overflow:hidden;border-radius:16px;padding:24px 26px;margin-bottom:15px;background:radial-gradient(circle at 12% 0%,rgba(185,150,88,.16),transparent 33%),linear-gradient(125deg,#1b382e 0%,#2d5142 68%,#355b49 100%);border:1px solid #3c604f;box-shadow:0 14px 32px rgba(22,49,38,.14)}.hero:after{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(180deg,#d2b47b,#927244);opacity:.9}.hero-kicker{font-size:10px;letter-spacing:.8px;color:#c9d4c8;margin-bottom:4px}.hero-title{font-size:27px;line-height:1.4;letter-spacing:-.6px}.hero p{font-size:12px;color:#dce5dc;margin:3px 0 0}.hero-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}.hero-meta span{font-size:10px;color:#e5e9df;border:1px solid #ffffff26;background:#ffffff0b;padding:4px 9px;border-radius:20px}
+.panel,.auth-card,.stat{border-radius:13px;box-shadow:var(--shadow)}.panel{padding:17px 18px;margin-bottom:14px}.panel-head{margin-bottom:10px}.panel-head h3{font-size:14px}.stat{padding:14px 15px;border-top:2px solid #c1a06a}.stat small{font-size:10px}.stat strong{font-size:23px}.stats{gap:12px;margin:14px 0}.btn{border-radius:8px;transition:transform .15s ease,background .15s ease}.btn:hover{transform:translateY(-1px)}.btn.primary{background:#244638;border-color:#244638}.btn.primary:hover{background:#315848}
+.notice{border:1px solid #e3ddcf;background:#f7f5ef;padding:12px 14px;line-height:1.9;border-radius:9px}.reading-part{border:1px solid var(--line);border-radius:12px;margin-bottom:11px;overflow:hidden;background:var(--paper)}.reading-part>summary{padding:14px 16px;background:#f8f7f1}.reading-part[open]>summary{border-bottom:1px solid var(--line);background:#f4f3ec}.reading-part-title{font-size:14px;font-weight:800}.reading-part-body{padding:13px}.chapter-block{border:1px solid #e8e4da;border-radius:11px;padding:14px 15px;margin:10px 0;background:#fffefa}.chapter-title{font-size:13px;font-weight:800}.chapter-no{background:#edf1eb;color:#244638;border:1px solid #dfe7dd;border-radius:8px;min-width:34px;height:34px}.chapter-sections>summary{font-size:11px;color:#53645a;padding-top:10px}.section-grid{gap:9px}.study-section{border:1px solid #e8e5dc;border-radius:10px;padding:12px;background:#fff}.study-section-name{font-weight:700;color:#315548}.study-section-pages{font-size:12px}.study-section-count{font-size:10px;color:var(--muted)}.section-track{height:5px;background:#efeee8;border-radius:10px;overflow:hidden}.section-track span{background:linear-gradient(90deg,#4f745f,#b99658)}
+.item{border:1px solid #e8e4da;border-radius:10px;background:#fffefa;padding:13px 14px}.film-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,.8fr);gap:18px}.item-title{font-size:13px;font-weight:800}.item-meta{font-size:10px}.field{gap:6px}.field label{font-size:11px}.field input,.field select,.field textarea{font-size:12px;border-radius:8px}
+@media(max-width:900px){.shell{padding:16px 13px 38px}.app{grid-template-columns:1fr;gap:13px}.sidebar{position:static}.nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.film-card{grid-template-columns:1fr}.hero{padding:20px}.hero-title{font-size:23px}}
+@media(max-width:520px){.topbar{align-items:flex-start}.top-actions{justify-content:flex-end}.nav{grid-template-columns:1fr 1fr}.hero-meta{gap:5px}.hero-meta span{font-size:9px}.panel{padding:14px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <div class="shell">
 <header class="topbar">
-  <div class="brand"><div class="mark">ف</div><div><h1>دفتر تاریخ سینما</h1><p>دفتر مطالعاتی · Film History: An Introduction</p></div></div>
+  <div class="brand"><div class="mark">ف</div><div><h1>دفتر تاریخ سینما</h1><p>دفتر پژوهشی · ترجمهٔ فارسی · ویرایش دوم</p></div></div>
   <div class="top-actions"><span id="userLabel" class="user-label"></span><button id="exportBtn" class="btn hidden" type="button">خروجی پشتیبان</button><button id="importBtn" class="btn hidden" type="button">بازیابی پشتیبان</button><input id="backupFile" type="file" accept="application/json,.json" hidden><button id="changePasswordBtn" class="btn hidden" type="button">تنظیم رمز</button><button id="signOutBtn" class="btn hidden" type="button">خروج</button></div>
 </header>
 <section id="authView" class="auth-card">
@@ -61,18 +74,18 @@
   <main class="main">
     <section id="page-dashboard" class="page">
       <div class="page-head"><div><h2>نمای کلی مطالعه</h2><p>گزارش مسیر مطالعه و فعالیت‌های ثبت‌شده</p></div><span id="syncState" class="sync-line">در انتظار اتصال</span></div>
-      <div class="hero"><div class="hero-title">تاریخ سینما</div><p>مطالعه دقیق کتاب، تماشای هدفمند فیلم‌ها و ثبت تحلیل‌های شخصی.</p><div class="row" style="justify-content:space-between;margin-top:9px"><span style="font-size:11px">پیشرفت صفحات یکتا</span><strong id="dashPercent">۰٪</strong></div><div class="progress-track"><div id="dashFill" class="progress-fill"></div></div><div id="progressHint" class="muted" style="color:#d7e0d6;margin-top:6px"></div></div>
-      <div class="panel"><div class="panel-head"><h3>مبنای محاسبه پیشرفت</h3></div><form id="pageTotalForm" class="row"><div class="field" style="flex:1;min-width:180px"><label for="pageTotal">تعداد صفحات چاپی قابل مطالعه</label><input id="pageTotal" type="number" min="1" required value="946"></div><button class="btn primary" type="submit">ذخیره مبنا</button></form><p class="muted">مبنای فعلی ۹۴۶ صفحه از مقدمه تا پایان نتیجه‌گیری است. کتابنامه، واژه‌نامه و نمایه در بخش‌های مرجع جداگانه قرار دارند.</p></div>
+      <div class="hero"><div class="hero-kicker">دفتر پژوهشی شخصی · نسخهٔ فارسی</div><div class="hero-title">تاریخ سینما</div><p>مطالعهٔ منظم متن، تماشای هدفمند فیلم‌ها و ثبت تحلیل‌های مستند.</p><div class="hero-meta"><span>Film History: An Introduction</span><span>ویرایش دوم · ۲۰۰۳</span><span>ترجمهٔ روبرت صافاریان</span><span>۱۰۰۴ صفحهٔ چاپی</span></div><div class="row" style="justify-content:space-between;margin-top:17px"><span style="font-size:11px">پیشرفت صفحات یکتا</span><strong id="dashPercent">۰٪</strong></div><div class="progress-track"><div id="dashFill" class="progress-fill"></div></div><div id="progressHint" class="muted" style="color:#d7e0d6;margin-top:8px"></div></div>
+      <div class="panel"><div class="panel-head"><h3>مبنای محاسبه پیشرفت</h3></div><form id="pageTotalForm" class="row"><div class="field" style="flex:1;min-width:180px"><label for="pageTotal">تعداد صفحات چاپی قابل مطالعه</label><input id="pageTotal" type="number" min="1" required value="1004"></div><button class="btn primary" type="submit">ذخیره مبنا</button></form><p class="muted">مبنای فعلی کل ۱۰۰۴ صفحهٔ چاپی است؛ مقدمه، ۲۹ فصل، نتیجه‌گیری، کتاب‌نامه، واژه‌نامه و نمایه همگی در محاسبهٔ پیشرفت لحاظ می‌شوند.</p></div>
       <div class="stats"><div class="stat"><small>صفحات یکتای ثبت‌شده</small><strong id="statPages">۰</strong></div><div class="stat"><small>جلسات مطالعه</small><strong id="statSessions">۰</strong></div><div class="stat"><small>فصل‌های تکمیل‌شده</small><strong id="statChapters">۰</strong></div><div class="stat"><small>فیلم‌های تماشا‌شده</small><strong id="statFilms">۰</strong></div></div>
       <div class="panel"><div class="panel-head"><h3>آخرین فعالیت‌ها</h3></div><div id="recentList" class="list"><div class="empty">هنوز فعالیتی ثبت نشده است.</div></div></div>
       <div class="panel"><div class="panel-head"><h3>یادآوری مطالعه</h3></div><p class="muted">هر جلسه را با شماره صفحات چاپی کتاب ثبت کن. شماره صفحات فایل PDF با شماره صفحات چاپی یکی فرض نمی‌شود.</p></div>
     </section>
     <section id="page-chapters" class="page hidden">
       <div class="page-head">
-        <div><h2>کتاب و بخش‌های مطالعه</h2><p>۲۹ فصل کتاب، همراه با تقسیم‌بندی حداکثر ۱۰ صفحه‌ای و وضعیت واقعی مطالعه</p></div>
+        <div><h2>کتاب و بخش‌های مطالعه</h2><p>۵ بخش اصلی و ۲۹ فصل، به‌علاوهٔ مقدمه و بخش‌های مرجع؛ هر بازه حداکثر ۱۰ صفحه</p></div>
         <div class="row"><input id="chapterSearch" class="search" type="search" placeholder="جست‌وجوی فصل یا صفحه"><select id="chapterStatusFilter" style="min-width:135px"><option value="all">همه وضعیت‌ها</option><option value="not_started">شروع‌نشده</option><option value="in_progress">در حال مطالعه</option><option value="completed">تکمیل‌شده</option></select></div>
       </div>
-      <div class="notice">شماره‌ها، شمارهٔ چاپی صفحات در نسخهٔ فارسی‌اند؛ نه شمارهٔ صفحات نمایشگر PDF. هر فصل به بازه‌های حداکثر ۱۰ صفحه‌ای تقسیم شده و هیچ بازه‌ای از مرز فصل عبور نمی‌کند. برای ثبت فقط بخشی از یک بازه، پس از انتخاب آن شماره صفحات را در فرم جلسه اصلاح کن.</div>
+      <div class="notice">شماره‌ها، شمارهٔ چاپی نسخهٔ فارسی‌اند؛ نه شمارهٔ صفحات نمایشگر PDF. کل کتاب ۱۰۰۴ صفحهٔ چاپی دارد. هر فصل و هر بخش مرجع به بازه‌های حداکثر ۱۰ صفحه‌ای تقسیم شده و بازه‌ها از مرز فصل عبور نمی‌کنند. برای ثبت بخشی از یک بازه، شماره صفحات را در فرم جلسه اصلاح کن.</div>
       <div class="panel"><div class="panel-head"><h3>فهرست مطالعه</h3><span id="chapterSectionCount" class="muted">۱۰۷ بخش مطالعاتی</span></div><div id="chapterList" class="reading-groups"><div class="empty">در حال دریافت فهرست فصل‌ها…</div></div></div>
     </section>
     <section id="page-sessions" class="page hidden"><div class="page-head"><div><h2>جلسات مطالعه</h2><p>تاریخ، صفحات چاپی، مدت مطالعه و یادداشت هر جلسه</p></div></div>
@@ -103,7 +116,7 @@ const SUPABASE_URL = 'https://rpwfezjwdmrovqlxcfni.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_xJj7Nbj0wiswiVTxj_5Ltg_tWA27i8Q';
 const BOOK = 'bordwell-thompson-film-history-fa';
 const LEGACY_KEY = 'cinema-history-notebook-v1';
-const TOTAL_PRINTED_PAGES = 946; // Printed pages 1–946: introduction through conclusion in the uploaded Persian edition.
+const TOTAL_PRINTED_PAGES = 1004; // Full printed pagination: introduction through index, not the 1053 scanned PDF pages.
 const $ = id => document.getElementById(id);
 const fa = n => Number(n || 0).toLocaleString('fa-IR');
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -330,6 +343,9 @@ function sessionChapterTitle(session) {
   const start=Number(session.page_start),end=Number(session.page_end);
   if(start>=1&&end<=26) return 'مقدمه';
   if(start>=937&&end<=946) return 'نتیجه‌گیری';
+  if(start>=947&&end<=966) return 'کتاب‌نامه';
+  if(start>=967&&end<=986) return 'واژه‌نامه توضیحی';
+  if(start>=987&&end<=1004) return 'نمایه';
   return 'جلسه مطالعه';
 }
 function renderAll() {
@@ -346,7 +362,7 @@ function renderDashboard() {
   $('statChapters').textContent=fa(completedChapters);
   $('statFilms').textContent=fa(state.filmRecords.filter(f=>f.watch_status==='watched').length);
   $('dashPercent').textContent=fa(percent)+'٪'; $('dashFill').style.width=percent+'%';
-  $('progressHint').textContent=`${fa(pages)} صفحه یکتا از ${fa(total)} صفحهٔ متن کتاب · مبنا: صفحات چاپی ۱ تا ۹۴۶، از مقدمه تا پایان نتیجه‌گیری.`;
+  $('progressHint').textContent=`${fa(pages)} صفحهٔ یکتا از ${fa(total)} صفحهٔ چاپی · مبنا: صفحات ۱ تا ۱۰۰۴، شامل مقدمه، ۲۹ فصل، نتیجه‌گیری و بخش‌های مرجع.`;
   const recent=[...state.sessions].slice(0,5);
   $('recentList').innerHTML=recent.length?recent.map(s=>`<article class="item"><div class="item-title">${esc(sessionChapterTitle(s))}</div><div class="item-meta">${esc(s.study_date)} · ${s.page_start?`صفحات ${fa(s.page_start)} تا ${fa(s.page_end)}`:'بدون ثبت صفحه'} · ${s.duration_minutes?fa(s.duration_minutes)+' دقیقه':''}</div></article>`).join(''):'<div class="empty">هنوز فعالیتی ثبت نشده است.</div>';
 }
@@ -417,6 +433,16 @@ function renderChapters() {
   }
   const conclusionMatch=(!query||'نتیجه‌گیری'.includes(query)||'937-946'.includes(query))&&(filter==='all'||filter===rangeStatus(937,946,readSet));
   if(conclusionMatch) html+=renderSpecial('نتیجه‌گیری',937,946,false);
+  const referenceSections=[
+    {title:'کتاب‌نامه',start:947,end:966,terms:['کتاب‌نامه','کتابنامه','947-966']},
+    {title:'واژه‌نامهٔ توضیحی',start:967,end:986,terms:['واژه‌نامه','واژه نامه','967-986']},
+    {title:'نمایه',start:987,end:1004,terms:['نمایه','987-1004']}
+  ];
+  for(const item of referenceSections){
+    const matches=(!query||item.terms.some(term=>term.includes(query))||`${item.start}-${item.end}`.includes(query));
+    const status=rangeStatus(item.start,item.end,readSet);
+    if(matches&&(filter==='all'||filter===status)) html+=renderSpecial(item.title,item.start,item.end,false);
+  }
   $('chapterList').innerHTML=html||'<div class="empty">بخشی با این جست‌وجو یا وضعیت پیدا نشد.</div>';
   $('chapterSectionCount').textContent=fa(sectionCount)+' بخش مطالعاتی';
 }
