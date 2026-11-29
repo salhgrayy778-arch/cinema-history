@@ -321,7 +321,7 @@ html[data-theme="navy"] body{background:radial-gradient(ellipse at 12% 8%,rgba(2
         <div><h2>فیلم‌شناسی کتاب</h2><p>آثار نام‌برده‌شده در کتاب، با اطلاعات تکمیلی TMDB و ارجاعات دقیق</p><span id="filmCount" class="muted">در حال بارگذاری…</span></div>
         <div class="film-filters"><input id="filmSearch" class="search" type="search" placeholder="عنوان، کارگردان، کشور یا جنبش"><select id="filmFilter"><option value="all">همه فیلم‌ها</option><option value="to_watch">برای تماشا</option><option value="watched">تماشا شده</option><option value="rewatch">بازبینی</option><option value="needs_review">نیازمند تطبیق TMDB</option><option value="not_found">بدون نتیجه TMDB</option><option value="error">خطای دریافت</option></select></div>
       </div>
-      <div class="film-toolbar panel"><div><strong>آرشیو فیلم‌های کتاب</strong><p id="tmdbProgress" class="muted">پس از ورود، بررسی و تکمیل اطلاعات TMDB به‌صورت خودکار ادامه پیدا می‌کند.</p></div><button id="tmdbAutoButton" class="btn primary" type="button">تکمیل اطلاعات با TMDB</button></div>
+      <div class="film-toolbar panel"><div><strong>آرشیو فیلم‌های کتاب</strong><p id="tmdbProgress" class="muted">پس از ورود، بررسی و تکمیل اطلاعات TMDB به‌صورت خودکار ادامه پیدا می‌کند.</p></div><span id="tmdbAutoStatus" class="btn primary" role="status" aria-live="polite">بررسی خودکار TMDB</span></div>
       <div class="notice extraction-note"><strong>قاعده ثبت اطلاعات</strong> ارجاع کتاب و عنوان ثبت‌شده در منبع دست‌نخورده می‌ماند. اطلاعات پوستر، کارگردان، تاریخ اکران، بازیگران و امتیاز از TMDB جداگانه نگهداری می‌شوند. تطبیق‌های مبهم فقط پس از انتخاب تو تأیید خواهند شد.</div>
       <div id="filmList" class="film-grid"><div class="empty">در حال دریافت فهرست فیلم‌ها…</div></div>
       <div class="tmdb-credit"><img src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue.svg" alt="TMDB" loading="lazy"><div><strong>اطلاعات تکمیلی از TMDB</strong><p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p><a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database</a> · <a href="https://www.themoviedb.org/about/logos-attribution" target="_blank" rel="noopener">راهنمای نشان و انتساب TMDB</a></div></div>
@@ -539,13 +539,7 @@ async function initializeUser(userId) {
     await loadAll();
     await importLegacyIfPresent();
     await ensureDailyRoutine();
-    // Resume TMDB enrichment automatically after sign-in; progress is persisted per film in Supabase.
-    if (state.films.some(f => f.tmdb_match_status === 'not_checked' || (['needs_review','not_found'].includes(f.tmdb_match_status) && !f.tmdb_checked_at))) {
-      $('tmdbProgress').textContent='تکمیل خودکار اطلاعات TMDB پس از ورود آغاز می‌شود و با هر بار ورود ادامه پیدا می‌کند.';
-      window.setTimeout(() => {
-        if (state.user?.id === userId && $('tmdbAutoButton') && !$('tmdbAutoButton').disabled) $('tmdbAutoButton').click();
-      }, 1400);
-    }
+    // TMDB enrichment and retries are handled by the server-side cron worker.
   } catch (error) {
     lastLoadedUserId = null;
     toast('بارگذاری اولیه کامل نشد. صفحه را تازه‌سازی کن و دوباره وارد شو: ' + error.message);
@@ -781,11 +775,13 @@ function renderFilms() {
   const needsReview=state.films.filter(f=>f.tmdb_match_status==='needs_review').length;
   const tmdbMatched=state.films.filter(f=>f.tmdb_match_status==='matched').length;
   const tmdbNotChecked=state.films.filter(f=>f.tmdb_match_status==='not_checked').length;
+  const tmdbInitialPending=state.films.filter(f=>['needs_review','not_found'].includes(f.tmdb_match_status)&&!f.tmdb_checked_at).length;
   const tmdbRetryRemaining=state.films.filter(f=>['needs_review','not_found'].includes(f.tmdb_match_status)&&Number(f.tmdb_retry_count||0)<1).length;
+  const tmdbQueueRemaining=tmdbNotChecked+tmdbInitialPending+tmdbRetryRemaining;
   const tmdbWithPoster=state.films.filter(f=>!!f.tmdb_poster_path).length;
-  $('tmdbProgress').textContent=`TMDB: ${fa(tmdbMatched)} تطبیق‌شده · ${fa(tmdbWithPoster)} پوستر دریافت‌شده · ${fa(needsReview)} نیازمند بازبینی · ${fa(tmdbNotChecked+tmdbRetryRemaining)} در صف بررسی خودکار`;
-  const autoButton=$('tmdbAutoButton');
-  if(autoButton){autoButton.disabled=true;autoButton.textContent='بررسی خودکار در پس‌زمینه فعال است';}
+  $('tmdbProgress').textContent=`TMDB: ${fa(tmdbMatched)} تطبیق‌شده · ${fa(tmdbWithPoster)} پوستر دریافت‌شده · ${fa(needsReview)} نیازمند بازبینی · ${fa(tmdbQueueRemaining)} در صف خودکار`;
+  const autoStatus=$('tmdbAutoStatus');
+  if(autoStatus)autoStatus.textContent=tmdbQueueRemaining>0?'بررسی خودکار در پس‌زمینه فعال است':'بررسی خودکار تکمیل شد';
   $('filmCount').textContent=`${fa(arr.length)} عنوان در این فیلتر · ${fa(state.films.length)} عنوان کتاب · ${fa(watched)} تماشا‌شده · ${fa(needsReview)} نیازمند تطبیق`;
   $('filmList').innerHTML=arr.length?arr.map(f=>{
     const record=records.get(Number(f.id));
@@ -1069,24 +1065,6 @@ $('filmList').addEventListener('click',async event=>{
   if(apply){const choice=card.querySelector('[data-tmdb-choice]');if(!choice?.value)return;apply.disabled=true;try{await callTmdb({action:'apply_match',film_id:Number(card.dataset.filmCard),tmdb_id:Number(choice.value)});await loadAll();toast('اطلاعات فیلم از TMDB دریافت شد.');}catch(error){toast('تطبیق فیلم انجام نشد: '+error.message);}finally{apply.disabled=false;}return;}
   if(save){save.disabled=true;try{await saveFilmRecord(card,true);}finally{save.disabled=false;}return;}
 });
-$('tmdbAutoButton').addEventListener('click',async()=>{
-  const button=$('tmdbAutoButton');button.disabled=true;
-  let total=0,matched=0,review=0,notFound=0,failed=0,remaining=1;
-  $('tmdbProgress').textContent='در حال بررسی فیلم‌ها؛ این عملیات در بسته‌های کوچک انجام می‌شود…';
-  try{
-    while(remaining>0){
-      const result=await callTmdb({action:'enrich_batch'});
-      total+=result.processed||0;matched+=result.matched||0;review+=result.needs_review||0;notFound+=result.not_found||0;failed+=result.failed||0;remaining=result.remaining||0;
-      $('tmdbProgress').textContent=`بررسی‌شده: ${fa(total)} · تطبیق خودکار: ${fa(matched)} · نیازمند انتخاب: ${fa(review)} · بدون نتیجه: ${fa(notFound)} · خطا: ${fa(failed)} · باقی‌مانده: ${fa(remaining)}`;
-      await loadAll();
-      if(!result.processed)break;
-    }
-    toast('بررسی دسته‌ای TMDB به پایان رسید. موارد مبهم را از روی کارت هر فیلم انتخاب کن.');
-  }catch(error){toast('فرایند TMDB متوقف شد: '+error.message);}
-  finally{button.disabled=false;}
-});
-
-
 $('planForm').addEventListener('submit',async event=>{event.preventDefault();const row={user_id:state.user.id,plan_date:$('planDate').value,target_minutes:$('planMinutes').value?Number($('planMinutes').value):null,reflection:$('planReflection').value.trim(),updated_at:new Date().toISOString()};const {error}=await client.from('daily_study_plans').upsert(row,{onConflict:'user_id,plan_date'});if(error)toast(error.message);else{await loadAll();toast('برنامه روز ذخیره شد.');}});
 $('taskForm').addEventListener('submit',async event=>{event.preventDefault();const date=$('taskDate').value;const start=$('taskPageStart').value?Number($('taskPageStart').value):null,end=$('taskPageEnd').value?Number($('taskPageEnd').value):null;if((start===null)!==(end===null)||(start!==null&&end<start)){toast('بازه صفحات فعالیت را درست وارد کن.');return;}let plan=state.plans.find(p=>p.plan_date===date);if(!plan){const planResult=await client.from('daily_study_plans').insert({user_id:state.user.id,plan_date:date}).select('id').single();if(planResult.error){toast(planResult.error.message);return;}plan=planResult.data;}const row={plan_id:plan.id,task_type:$('taskType').value,title:$('taskTitle').value.trim(),chapter_id:$('taskChapter').value?Number($('taskChapter').value):null,film_id:$('taskFilm').value?Number($('taskFilm').value):null,page_start:start,page_end:end,planned_minutes:$('taskMinutes').value?Number($('taskMinutes').value):null};const {error}=await client.from('daily_study_tasks').insert(row);if(error)toast(error.message);else{clearForm('taskForm');$('taskDate').value=date;$('planDate').value=date;await loadAll();toast('فعالیت به برنامه روز اضافه شد.');}});
 $('planList').addEventListener('change',async event=>{const select=event.target.closest('[data-task-status]');if(!select)return;await setDailyTaskStatus(select.dataset.taskStatus,select.value);});
