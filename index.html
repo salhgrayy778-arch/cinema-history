@@ -122,7 +122,7 @@ const fa = n => Number(n || 0).toLocaleString('fa-IR');
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const localToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 const client = window.supabase?.createClient ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
-const state = { user:null, book:null, settings:null, chapters:[], progress:[], sessions:[], notes:[], terms:[], films:[], mentions:[], filmRecords:[], plans:[], tasks:[] };
+const state = { user:null, book:null, settings:null, chapters:[], chapterSections:[], progress:[], sessions:[], notes:[], terms:[], films:[], mentions:[], filmRecords:[], plans:[], tasks:[] };
 let editingSession = null;
 let lastLoadedUserId = null;
 let loadingPromise = null;
@@ -285,6 +285,7 @@ async function loadAll() {
       client.from('books').select('*').eq('slug',BOOK).maybeSingle(),
       client.from('user_book_settings').select('*').eq('user_id',uid).eq('book_slug',BOOK).maybeSingle(),
       client.from('chapters').select('*').eq('book_slug',BOOK).order('chapter_number'),
+      client.from('chapter_sections').select('*').order('start_page_printed'),
       client.from('chapter_progress').select('*').eq('user_id',uid),
       client.from('study_sessions').select('*').eq('user_id',uid).eq('book_slug',BOOK).order('study_date',{ascending:false}).order('created_at',{ascending:false}),
       client.from('notes').select('*').eq('user_id',uid).eq('book_slug',BOOK).order('created_at',{ascending:false}),
@@ -297,7 +298,7 @@ async function loadAll() {
     ]);
     const failed=queries.find(q=>q.error);
     if(failed) throw failed.error;
-    [state.book,state.settings,state.chapters,state.progress,state.sessions,state.notes,state.terms,state.films,state.mentions,state.filmRecords,state.plans,state.tasks]=queries.map(q=>q.data || []);
+    [state.book,state.settings,state.chapters,state.chapterSections,state.progress,state.sessions,state.notes,state.terms,state.films,state.mentions,state.filmRecords,state.plans,state.tasks]=queries.map(q=>q.data || []);
     if (!state.book) throw new Error('رکورد کتاب در جدول books پیدا نشد.');
     renderAll(); $('syncState').textContent='همگام‌سازی انجام شد';
   })().catch(error=>{ $('syncState').textContent='خطا در همگام‌سازی'; toast('خطا در دریافت اطلاعات: '+error.message); throw error; }).finally(()=>{loadingPromise=null;});
@@ -369,17 +370,29 @@ function renderDashboard() {
 function renderChapters() {
   const readSet=readPageSet(),query=($('chapterSearch')?.value||'').trim().toLowerCase(),filter=$('chapterStatusFilter')?.value||'all';
   let sectionCount=0;
-  const renderSections=(start,end,chapterId,chapterTitle)=>{
-    return makeStudySections(start,end).map(section=>{
+  const renderSections=(start,end,chapterId,chapterTitle,sourceSections=[])=>{
+    const units=[];
+    if(sourceSections.length){
+      sourceSections.forEach((source,index)=>{
+        for(let page=Number(source.start_page_printed),part=1;page<=Number(source.end_page_printed);page+=10,part++){
+          units.push({part:units.length+1,start:page,end:Math.min(page+9,Number(source.end_page_printed)),heading:source.title_fa,headingOrder:index+1});
+        }
+      });
+    } else {
+      units.push(...makeStudySections(start,end));
+    }
+    return units.map(section=>{
       const read=rangeCoverage(section.start,section.end,readSet),total=section.end-section.start+1;
       const status=read>=total?'completed':read>0?'in_progress':'not_started';
       const percent=Math.round(read/total*100);sectionCount++;
+      const label=section.heading?section.heading+' · نوبت '+fa(section.part):'بخش '+fa(section.part);
+      const fullTitle=section.heading?chapterTitle+' — '+section.heading:chapterTitle;
       return `<article class="study-section">
-        <div class="study-section-top"><span class="study-section-name">بخش ${fa(section.part)}</span><span class="reading-status ${status}">${statusLabel(status)}</span></div>
+        <div class="study-section-top"><span class="study-section-name">${esc(label)}</span><span class="reading-status ${status}">${statusLabel(status)}</span></div>
         <div class="study-section-pages">صفحات ${fa(section.start)} تا ${fa(section.end)}</div>
         <div class="study-section-count">${fa(total)} صفحه</div>
         <div class="section-track"><span style="width:${percent}%"></span></div>
-        <div class="study-section-foot"><span class="muted">${fa(read)} از ${fa(total)} صفحه ثبت شده</span><button class="btn small" type="button" data-study-section data-chapter-id="${chapterId||''}" data-section-title="${esc(chapterTitle)}" data-page-start="${section.start}" data-page-end="${section.end}">ثبت مطالعه</button></div>
+        <div class="study-section-foot"><span class="muted">${fa(read)} از ${fa(total)} صفحه ثبت شده</span><button class="btn small" type="button" data-study-section data-chapter-id="${chapterId||''}" data-section-title="${esc(fullTitle)}" data-page-start="${section.start}" data-page-end="${section.end}">ثبت مطالعه</button></div>
       </article>`;
     }).join('');
   };
@@ -418,8 +431,9 @@ function renderChapters() {
     const cards=visible.map((c,index)=>{
       const status=chapterStatus(c.id,readSet),chapterTotal=Number(c.end_page_printed)-Number(c.start_page_printed)+1;
       const chapterRead=rangeCoverage(c.start_page_printed,c.end_page_printed,readSet);
-      const sections=renderSections(c.start_page_printed,c.end_page_printed,c.id,c.title_fa);
-      const sectionTotal=makeStudySections(c.start_page_printed,c.end_page_printed).length;
+      const chapterHeadings=state.chapterSections.filter(s=>Number(s.chapter_id)===Number(c.id));
+      const sections=renderSections(c.start_page_printed,c.end_page_printed,c.id,c.title_fa,chapterHeadings);
+      const sectionTotal=chapterHeadings.reduce((sum,s)=>sum+Math.ceil((Number(s.end_page_printed)-Number(s.start_page_printed)+1)/10),0)||makeStudySections(c.start_page_printed,c.end_page_printed).length;
       return `<article class="chapter-block">
         <div class="chapter-block-head">
           <div class="chapter-heading"><span class="chapter-no">${fa(c.chapter_number)}</span><div><div class="chapter-title">${esc(c.title_fa)}</div><div class="chapter-sub">صفحات ${fa(c.start_page_printed)} تا ${fa(c.end_page_printed)} · ${fa(chapterTotal)} صفحه${c.historical_period?' · '+esc(c.historical_period):''}</div></div></div>
