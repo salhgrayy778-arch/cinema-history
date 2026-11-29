@@ -125,7 +125,7 @@ body{background:linear-gradient(180deg,#edf7f1 0%,#f2f1e9 100%)}
     <section id="page-films" class="page hidden">
       <div class="page-head film-page-head">
         <div><h2>فیلم‌شناسی کتاب</h2><p>آثار نام‌برده‌شده در کتاب، با اطلاعات تکمیلی TMDB و ارجاعات دقیق</p><span id="filmCount" class="muted">در حال بارگذاری…</span></div>
-        <div class="film-filters"><input id="filmSearch" class="search" type="search" placeholder="عنوان، کارگردان، کشور یا جنبش"><select id="filmFilter"><option value="all">همه فیلم‌ها</option><option value="to_watch">برای تماشا</option><option value="watched">تماشا شده</option><option value="rewatch">بازبینی</option><option value="needs_review">نیازمند تطبیق TMDB</option><option value="not_found">بدون نتیجه TMDB</option></select></div>
+        <div class="film-filters"><input id="filmSearch" class="search" type="search" placeholder="عنوان، کارگردان، کشور یا جنبش"><select id="filmFilter"><option value="all">همه فیلم‌ها</option><option value="to_watch">برای تماشا</option><option value="watched">تماشا شده</option><option value="rewatch">بازبینی</option><option value="needs_review">نیازمند تطبیق TMDB</option><option value="not_found">بدون نتیجه TMDB</option><option value="error">خطای دریافت</option></select></div>
       </div>
       <div class="film-toolbar panel"><div><strong>آرشیو فیلم‌های کتاب</strong><p id="tmdbProgress" class="muted">اطلاعات TMDB هنوز برای همه فیلم‌ها بررسی نشده است.</p></div><button id="tmdbAutoButton" class="btn primary" type="button">تکمیل اطلاعات با TMDB</button></div>
       <div class="notice extraction-note"><strong>قاعده ثبت اطلاعات</strong> ارجاع کتاب و عنوان ثبت‌شده در منبع دست‌نخورده می‌ماند. اطلاعات پوستر، کارگردان، تاریخ اکران، بازیگران و امتیاز از TMDB جداگانه نگهداری می‌شوند. تطبیق‌های مبهم فقط پس از انتخاب تو تأیید خواهند شد.</div>
@@ -530,11 +530,14 @@ function renderFilms() {
     const record=records.get(Number(f.id));
     const hay=`${f.title_original} ${f.title_fa||''} ${f.director||''} ${f.tmdb_director||''} ${f.country||''} ${f.tmdb_overview||''} ${(f.tmdb_genres||[]).map(g=>g.name).join(' ')}`.toLocaleLowerCase('fa');
     const textMatch=hay.includes(q);
-    const watchMatch=filter==='all'||(filter==='needs_review'&&f.tmdb_match_status==='needs_review')||(filter==='not_found'&&f.tmdb_match_status==='not_found')||(['to_watch','watched','rewatch'].includes(filter)&&(record?.watch_status||'to_watch')===filter);
+    const watchMatch=filter==='all'||(filter==='needs_review'&&f.tmdb_match_status==='needs_review')||(filter==='not_found'&&f.tmdb_match_status==='not_found')||(filter==='error'&&f.tmdb_match_status==='error')||(['to_watch','watched','rewatch'].includes(filter)&&(record?.watch_status||'to_watch')===filter);
     return textMatch&&watchMatch;
   });
   const watched=state.filmRecords.filter(r=>r.watch_status==='watched').length;
   const needsReview=state.films.filter(f=>f.tmdb_match_status==='needs_review').length;
+  const tmdbMatched=state.films.filter(f=>f.tmdb_match_status==='matched').length;
+  const tmdbRemaining=state.films.filter(f=>['not_checked','error'].includes(f.tmdb_match_status)).length;
+  $('tmdbProgress').textContent=`TMDB: ${fa(tmdbMatched)} تطبیق‌شده · ${fa(needsReview)} نیازمند انتخاب · ${fa(tmdbRemaining)} بررسی‌نشده یا خطادار`;
   $('filmCount').textContent=`${fa(arr.length)} عنوان در این فیلتر · ${fa(state.films.length)} عنوان کتاب · ${fa(watched)} تماشا‌شده · ${fa(needsReview)} نیازمند تطبیق`;
   $('filmList').innerHTML=arr.length?arr.map(f=>{
     const record=records.get(Number(f.id));
@@ -547,6 +550,8 @@ function renderFilms() {
     const director=f.director||f.tmdb_director||'کارگردان هنوز تکمیل نشده';
     const countries=(f.tmdb_production_countries||[]).map(c=>c.name).filter(Boolean).join('، ');
     const country=f.country||countries;
+    const cast=(f.tmdb_cast||[]).slice(0,5).map(p=>p.name).filter(Boolean).join('، ');
+    const releaseDate=f.tmdb_release_date||'';
     const genres=(f.tmdb_genres||[]).map(g=>g.name).filter(Boolean);
     const candidates=Array.isArray(f.tmdb_candidates)?f.tmdb_candidates:[];
     const posterHtml=poster?`<img src="${esc(poster)}" alt="پوستر ${esc(f.title_fa||f.title_original)}" loading="lazy">`:`<div class="poster-empty"><span>▧</span><strong>پوستر ثبت نشده</strong><small>در صورت نبود پوستر TMDB، دستی اضافه کن</small></div>`;
@@ -557,7 +562,7 @@ function renderFilms() {
       <div><div class="film-poster">${posterHtml}</div><div class="poster-actions"><input type="file" accept="image/jpeg,image/png,image/webp" data-poster-upload hidden><button class="btn small" type="button" data-add-poster>افزودن پوستر</button></div></div>
       <div class="film-main">
         <div class="film-heading"><div><div class="film-title">${esc(f.title_fa||f.title_original)}</div><span class="film-original">${esc(f.title_original)}</span></div>${f.tmdb_vote_average!==null&&f.tmdb_vote_average!==undefined?`<span class="film-rating">★ ${Number(f.tmdb_vote_average).toFixed(1)} <small>· ${fa(f.tmdb_vote_count||0)}</small></span>`:''}</div>
-        <div class="film-metadata"><span>${yearLine}</span><span>کارگردان: ${esc(director)}</span>${country?`<span>کشور: ${esc(country)}</span>`:''}${f.tmdb_runtime_minutes?`<span>مدت: ${fa(f.tmdb_runtime_minutes)} دقیقه</span>`:''}</div>
+        <div class="film-metadata"><span>${yearLine}</span>${releaseDate?`<span>تاریخ اکران TMDB: ${esc(releaseDate)}</span>`:''}<span>کارگردان: ${esc(director)}</span>${country?`<span>کشور: ${esc(country)}</span>`:''}${f.tmdb_runtime_minutes?`<span>مدت: ${fa(f.tmdb_runtime_minutes)} دقیقه</span>`:''}${cast?`<span>بازیگران: ${esc(cast)}</span>`:''}</div>
         ${genres.length?`<div class="film-genres">${genres.map(g=>`<span class="film-genre">${esc(g)}</span>`).join('')}</div>`:''}
         ${f.tmdb_overview?`<p class="film-overview">${esc(f.tmdb_overview)}</p>`:''}
         <div class="film-badges"><span class="pill ${f.source_status==='verified'?'done':'pending'}">${f.source_status==='verified'?'ارجاع کتاب تأییدشده':'ارجاع کتاب نیازمند بازبینی'}</span><span class="pill ${statusClass}">${tmdbStatusLabel(f.tmdb_match_status)}</span></div>
