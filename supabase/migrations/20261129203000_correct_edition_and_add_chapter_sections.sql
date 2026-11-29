@@ -1,0 +1,52 @@
+begin;
+update public.books set printed_page_count=1004,pdf_page_count=1053,translator='روبرت صافاریان',edition_label='ترجمه فارسی؛ ۱۰۰۴ صفحه چاپی؛ ۲۹ فصل به‌علاوه مقدمه و بخش‌های پایانی',source_file_name='Tarikh_Cinema(1).pdf' where slug='bordwell-thompson-film-history-fa';
+update public.chapters set part_title_fa='بخش یکم: نخستین سالیان سینما',title_fa='اختراع و سالیان آغازین سینما: سال‌های ۱۸۸۰–۱۹۰۴',start_page_printed=27,end_page_printed=50,verification_status='verified',updated_at=now() where book_slug='bordwell-thompson-film-history-fa' and chapter_number=1;
+update public.chapters set part_title_fa='بخش یکم: نخستین سالیان سینما',title_fa='گسترش بین‌المللی سینما: ۱۹۰۵–۱۹۱۲',start_page_printed=51,end_page_printed=80,verification_status='verified',updated_at=now() where book_slug='bordwell-thompson-film-history-fa' and chapter_number=2;
+update public.chapters set part_title_fa='بخش یکم: نخستین سالیان سینما',title_fa='سینماهای ملی، کلاسیسیزم هالیوود و جنگ جهانی نخست: ۱۹۱۳–۱۹۱۹',start_page_printed=81,end_page_printed=114,verification_status='verified',updated_at=now() where book_slug='bordwell-thompson-film-history-fa' and chapter_number=3;
+update public.chapters set part_title_fa='بخش دوم: واپسین دورهٔ سینمای صامت، ۱۹۱۹–۱۹۲۹',title_fa='سینمای فرانسه در دههٔ ۱۹۲۰',start_page_printed=115,end_page_printed=135,verification_status='verified',updated_at=now() where book_slug='bordwell-thompson-film-history-fa' and chapter_number=4;
+update public.chapters set part_title_fa='بخش دوم: واپسین دورهٔ سینمای صامت، ۱۹۱۹–۱۹۲۹',title_fa='سینمای آلمان در دههٔ ۱۹۲۰',start_page_printed=136,end_page_printed=159,verification_status='verified',updated_at=now() where book_slug='bordwell-thompson-film-history-fa' and chapter_number=5;
+update public.chapters set part_title_fa='بخش دوم: واپسین دورهٔ سینمای صامت، ۱۹۱۹–۱۹۲۹',title_fa='سینمای شوروی در دههٔ ۱۹۲۰',start_page_printed=160,end_page_printed=190,verification_status='verified',updated_at=now() where book_slug='bordwell-thompson-film-history-fa' and chapter_number=6;
+update public.chapters set part_title_fa='بخش دوم: واپسین دورهٔ سینمای صامت، ۱۹۱۹–۱۹۲۹',title_fa='هالیوود در واپسین سال‌های سینمای صامت: ۱۹۲۸–۱۹۳۰',start_page_printed=191,end_page_printed=219,verification_status='verified',updated_at=now() where book_slug='bordwell-thompson-film-history-fa' and chapter_number=7;
+update public.chapters set part_title_fa='بخش دوم: واپسین دورهٔ سینمای صامت، ۱۹۱۹–۱۹۲۹',title_fa='روندهای بین‌المللی سال‌های ۱۹۲۰',start_page_printed=220,end_page_printed=253,verification_status='verified',updated_at=now() where book_slug='bordwell-thompson-film-history-fa' and chapter_number=8;
+update public.chapters set part_title_fa='بخش سوم: توسعهٔ سینمای ناطق، ۱۹۲۶–۱۹۴۵',title_fa='آغاز سینمای ناطق',start_page_printed=254,end_page_printed=275,verification_status='verified',updated_at=now() where book_slug='bordwell-thompson-film-history-fa' and chapter_number=9;
+update public.chapters set part_title_fa='بخش سوم: توسعهٔ سینمای ناطق، ۱۹۲۶–۱۹۴۵',title_fa='سیستم استودیویی هالیوود: ۱۹۳۰–۱۹۴۵',start_page_printed=276,end_page_printed=309,verification_status='verified',updated_at=now() where book_slug='bordwell-thompson-film-history-fa' and chapter_number=10;
+update public.chapters set part_title_fa='بخش سوم: توسعهٔ سینمای ناطق، ۱۹۲۶–۱۹۴۵',title_fa='نظام‌های استودیویی دیگر',start_page_printed=310,end_page_printed=319,verification_status='verified',updated_at=now() where book_slug='bordwell-thompson-film-history-fa' and chapter_number=11;
+update public.chapters set part_title_fa='بخش سوم: توسعهٔ سینمای ناطق، ۱۹۲۶–۱۹۴۵',title_fa='سینما و دولت: شوروی، آلمان و ایتالیا، ۱۹۳۰–۱۹۴۵',start_page_printed=320,end_page_printed=369,verification_status='verified',updated_at=now() where book_slug='bordwell-thompson-film-history-fa' and chapter_number=12;
+update public.chapters set part_title_fa='بخش سوم: توسعهٔ سینمای ناطق، ۱۹۲۶–۱۹۴۵',title_fa='فرانسه، ۱۹۳۰–۱۹۴۵: رئالیسم شاعرانه، جبههٔ خلق و اشغال',start_page_printed=370,end_page_printed=391,verification_status='verified',updated_at=now() where book_slug='bordwell-thompson-film-history-fa' and chapter_number=13;
+update public.chapters set part_title_fa='بخش سوم: توسعهٔ سینمای ناطق، ۱۹۲۶–۱۹۴۵',title_fa='چپ‌گرایان، سینمای مستند و سینمای تجربی: ۱۹۲۹–۱۹۴۵',start_page_printed=392,end_page_printed=421,verification_status='verified',updated_at=now() where book_slug='bordwell-thompson-film-history-fa' and chapter_number=14;
+update public.chapters set part_title_fa='بخش چهارم: دورهٔ پس از جنگ، ۱۹۴۶ تا دههٔ ۱۹۶۰',title_fa='سینمای آمریکا بعد از جنگ: ۱۹۴۶–۱۹۶۷',start_page_printed=422,end_page_printed=457,verification_status='verified',updated_at=now() where book_slug='bordwell-thompson-film-history-fa' and chapter_number=15;
+update public.chapters set part_title_fa='بخش چهارم: دورهٔ پس از جنگ، ۱۹۴۶ تا دههٔ ۱۹۶۰',title_fa='سینمای اروپا بعد از جنگ: نئورئالیسم و جریان‌های دیگر',start_page_printed=458,end_page_printed=486,verification_status='verified',updated_at=now() where book_slug='bordwell-thompson-film-history-fa' and chapter_number=16;
+update public.chapters set part_title_fa='بخش چهارم: دورهٔ پس از جنگ، ۱۹۴۶ تا دههٔ ۱۹۶۰',title_fa='سینمای اروپا بعد از جنگ: فرانسه، اسکاندیناوی و بریتانیا',start_page_printed=487,end_page_printed=511,verification_status='verified',updated_at=now() where book_slug='bordwell-thompson-film-history-fa' and chapter_number=17;
+update public.chapters set part_title_fa='بخش چهارم: دورهٔ پس از جنگ، ۱۹۴۶ تا دههٔ ۱۹۶۰',title_fa='سینمای بعد از جنگ فراسوی غرب',start_page_printed=512,end_page_printed=547,verification_status='verified',updated_at=now() where book_slug='bordwell-thompson-film-history-fa' and chapter_number=18;
+update public.chapters set part_title_fa='بخش چهارم: دورهٔ پس از جنگ، ۱۹۴۶ تا دههٔ ۱۹۶۰',title_fa='سینمای هنری و اندیشهٔ «مؤلف»',start_page_printed=548,end_page_printed=575,verification_status='verified',updated_at=now() where book_slug='bordwell-thompson-film-history-fa' and chapter_number=19;
+update public.chapters set part_title_fa='بخش چهارم: دورهٔ پس از جنگ، ۱۹۴۶ تا دههٔ ۱۹۶۰',title_fa='موج‌های نو و سینماهای جوان: ۱۹۶۷–۱۹۸۵',start_page_printed=576,end_page_printed=619,verification_status='verified',updated_at=now() where book_slug='bordwell-thompson-film-history-fa' and chapter_number=20;
+update public.chapters set part_title_fa='بخش چهارم: دورهٔ پس از جنگ، ۱۹۴۶ تا دههٔ ۱۹۶۰',title_fa='سینمای مستند و تجربی بعد از جنگ: ۱۹۴۵ تا اواسط دههٔ ۱۹۶۰',start_page_printed=620,end_page_printed=662,verification_status='verified',updated_at=now() where book_slug='bordwell-thompson-film-history-fa' and chapter_number=21;
+update public.chapters set part_title_fa='بخش پنجم: سینمای معاصر از سال ۱۹۶۰ تاکنون',title_fa='سینمای جهان سوم در دهه‌های ۱۹۶۰ و ۱۹۷۰: تولید انبوه و سیاست انقلابی',start_page_printed=663,end_page_printed=695,verification_status='verified',updated_at=now() where book_slug='bordwell-thompson-film-history-fa' and chapter_number=22;
+update public.chapters set part_title_fa='بخش پنجم: سینمای معاصر از سال ۱۹۶۰ تاکنون',title_fa='سینمای سیاسی ـ انتقادی دهه‌های ۱۹۶۰–۱۹۷۰',start_page_printed=696,end_page_printed=730,verification_status='verified',updated_at=now() where book_slug='bordwell-thompson-film-history-fa' and chapter_number=23;
+update public.chapters set part_title_fa='بخش پنجم: سینمای معاصر از سال ۱۹۶۰ تاکنون',title_fa='سینمای مستند و تجربی از اواخر دههٔ ۱۹۶۰ تاکنون',start_page_printed=731,end_page_printed=758,verification_status='verified',updated_at=now() where book_slug='bordwell-thompson-film-history-fa' and chapter_number=24;
+update public.chapters set part_title_fa='بخش پنجم: سینمای معاصر از سال ۱۹۶۰ تاکنون',title_fa='سقوط و صعود هالیوود از دههٔ ۱۹۶۰ تاکنون',start_page_printed=759,end_page_printed=787,verification_status='verified',updated_at=now() where book_slug='bordwell-thompson-film-history-fa' and chapter_number=25;
+update public.chapters set part_title_fa='بخش پنجم: سینمای معاصر از سال ۱۹۶۰ تاکنون',title_fa='سینماهای نو و تحولات نو اروپا، شوروی و کشورهای حوزهٔ اقیانوس آرام از دههٔ ۱۹۷۰ تاکنون',start_page_printed=788,end_page_printed=831,verification_status='verified',updated_at=now() where book_slug='bordwell-thompson-film-history-fa' and chapter_number=26;
+update public.chapters set part_title_fa='بخش پنجم: سینمای معاصر از سال ۱۹۶۰ تاکنون',title_fa='سینماهای نو در کشورهای در حال توسعه از دههٔ ۱۹۷۰ تاکنون',start_page_printed=832,end_page_printed=866,verification_status='verified',updated_at=now() where book_slug='bordwell-thompson-film-history-fa' and chapter_number=27;
+update public.chapters set part_title_fa='بخش پنجم: سینمای معاصر از سال ۱۹۶۰ تاکنون',title_fa='سینمای آمریکا و صنعت سرگرمی: دههٔ ۱۹۸۰ و پس از آن',start_page_printed=867,end_page_printed=906,verification_status='verified',updated_at=now() where book_slug='bordwell-thompson-film-history-fa' and chapter_number=28;
+update public.chapters set part_title_fa='بخش پنجم: سینمای معاصر از سال ۱۹۶۰ تاکنون',title_fa='پیش به سوی فرهنگ سینمایی جهانی',start_page_printed=907,end_page_printed=936,verification_status='verified',updated_at=now() where book_slug='bordwell-thompson-film-history-fa' and chapter_number=29;
+create table if not exists public.chapter_sections (
+ id bigint generated by default as identity primary key,
+ chapter_id bigint not null references public.chapters(id) on delete cascade,
+ section_order smallint not null,
+ title_fa text not null,
+ title_original text,
+ start_page_printed integer not null check(start_page_printed>0),
+ end_page_printed integer not null check(end_page_printed>=start_page_printed),
+ source_pdf_page integer,
+ extraction_status text not null default 'pending' check(extraction_status in ('pending','ocr_extracted','verified')),
+ created_at timestamptz not null default now(),
+ updated_at timestamptz not null default now(),
+ unique(chapter_id,section_order)
+);
+alter table public.chapter_sections enable row level security;
+drop policy if exists "Authenticated users can read chapter sections" on public.chapter_sections;
+create policy "Authenticated users can read chapter sections" on public.chapter_sections for select to authenticated using(true);
+revoke all on public.chapter_sections from anon,authenticated;
+grant select on public.chapter_sections to authenticated;
+create index if not exists chapter_sections_chapter_page_idx on public.chapter_sections(chapter_id,start_page_printed);
+commit;
