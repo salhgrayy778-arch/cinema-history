@@ -20,14 +20,31 @@
 <div class="shell">
 <header class="topbar">
   <div class="brand"><div class="mark">ف</div><div><h1>دفتر تاریخ سینما</h1><p>دفتر مطالعاتی · Film History: An Introduction</p></div></div>
-  <div class="top-actions"><span id="userLabel" class="user-label"></span><button id="exportBtn" class="btn hidden" type="button">خروجی پشتیبان</button><button id="importBtn" class="btn hidden" type="button">بازیابی پشتیبان</button><input id="backupFile" type="file" accept="application/json,.json" hidden><button id="signOutBtn" class="btn hidden" type="button">خروج</button></div>
+  <div class="top-actions"><span id="userLabel" class="user-label"></span><button id="exportBtn" class="btn hidden" type="button">خروجی پشتیبان</button><button id="importBtn" class="btn hidden" type="button">بازیابی پشتیبان</button><input id="backupFile" type="file" accept="application/json,.json" hidden><button id="changePasswordBtn" class="btn hidden" type="button">تنظیم رمز</button><button id="signOutBtn" class="btn hidden" type="button">خروج</button></div>
 </header>
 <section id="authView" class="auth-card">
-  <h2>ورود به دفتر مطالعاتی</h2>
-  <p class="muted">با ایمیل وارد شو. لینک ورود به ایمیلت ارسال می‌شود و اطلاعاتت در پایگاه داده شخصی ذخیره خواهد شد.</p>
-  <form id="authForm"><div class="field"><label for="email">آدرس ایمیل</label><input id="email" type="email" autocomplete="email" required placeholder="name@example.com"></div><button id="authSubmit" class="btn primary" type="submit">ارسال لینک ورود</button></form>
+  <h2 id="authTitle">ورود به دفتر مطالعاتی</h2>
+  <p id="authDescription" class="muted">با ایمیل و رمز عبور وارد شو. برای ورود معمولی هیچ لینک ورود یا کد ایمیلی ارسال نمی‌شود.</p>
+  <form id="authForm">
+    <div class="field"><label for="email">آدرس ایمیل</label><input id="email" type="email" autocomplete="email" required placeholder="name@example.com"></div>
+    <div class="field"><label for="password">رمز عبور</label><input id="password" type="password" autocomplete="current-password" minlength="8" required placeholder="حداقل ۸ نویسه"></div>
+    <div id="passwordConfirmWrap" class="field hidden"><label for="passwordConfirm">تکرار رمز عبور</label><input id="passwordConfirm" type="password" autocomplete="new-password" minlength="8" placeholder="رمز عبور را دوباره وارد کن"></div>
+    <div class="row"><button id="authSubmit" class="btn primary" type="submit">ورود</button><button id="authModeToggle" class="btn" type="button">ایجاد حساب</button></div>
+  </form>
+  <div class="row" style="justify-content:flex-start;margin-top:8px"><button id="forgotPasswordBtn" class="text-btn" type="button">رمز عبور را فراموش کرده‌ام</button></div>
   <div id="authMessage" class="notice hidden" role="status" aria-live="polite"></div>
-  <p class="muted">اگر اولین بار وارد می‌شوی، حساب کاربری با همین ایمیل ساخته می‌شود.</p>
+  <p id="authHelp" class="muted">تأیید ایمیل برای ثبت‌نام اولیه طبق تنظیم فعلی Supabase برقرار می‌ماند؛ اما ورودهای بعدی فقط با ایمیل و رمز عبور است.</p>
+</section>
+<section id="passwordRecoveryView" class="auth-card hidden">
+  <h2>تنظیم رمز عبور</h2>
+  <p id="passwordRecoveryDescription" class="muted">رمز عبور جدیدت را وارد کن.</p>
+  <form id="passwordRecoveryForm">
+    <div class="field"><label for="newPassword">رمز عبور جدید</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="حداقل ۸ نویسه"></div>
+    <div class="field"><label for="newPasswordConfirm">تکرار رمز عبور جدید</label><input id="newPasswordConfirm" type="password" autocomplete="new-password" minlength="8" required placeholder="رمز را دوباره وارد کن"></div>
+    <button id="saveNewPasswordBtn" class="btn primary" type="submit">ذخیره رمز عبور</button>
+  </form>
+  <button id="cancelPasswordRecovery" class="text-btn" type="button">بازگشت</button>
+  <div id="passwordRecoveryMessage" class="notice hidden" role="status" aria-live="polite"></div>
 </section>
 <div id="appView" class="app hidden">
   <aside class="sidebar"><div class="side-title">دفتر مطالعاتی</div><nav class="nav" id="nav">
@@ -87,22 +104,141 @@ const state = { user:null, book:null, settings:null, chapters:[], progress:[], s
 let editingSession = null;
 let lastLoadedUserId = null;
 let loadingPromise = null;
+let authMode = 'signin';
+let passwordRecoveryMode = false;
 
 function toast(text) { const el=$('toast'); el.textContent=text; el.classList.add('show'); window.setTimeout(()=>el.classList.remove('show'),2800); }
 function setNotice(el,text,type='success') { el.textContent=text; el.className='notice '+type; el.classList.remove('hidden'); }
 function clearForm(formId) { $(formId).reset(); }
 function showAuth(session) {
+  if (passwordRecoveryMode) {
+    $('authView').classList.add('hidden');
+    $('appView').classList.add('hidden');
+    $('passwordRecoveryView').classList.remove('hidden');
+    return;
+  }
   const user = session?.user || null;
   const changed = (user?.id || null) !== (state.user?.id || null);
   state.user = user;
+  $('passwordRecoveryView').classList.add('hidden');
   $('authView').classList.toggle('hidden',!!user);
   $('appView').classList.toggle('hidden',!user);
   $('signOutBtn').classList.toggle('hidden',!user);
+  $('changePasswordBtn').classList.toggle('hidden',!user);
   $('exportBtn').classList.toggle('hidden',!user);
   $('importBtn').classList.toggle('hidden',!user);
   $('userLabel').textContent = user ? user.email || 'حساب کاربری' : '';
   if (!user) { lastLoadedUserId=null; return; }
   if (changed || lastLoadedUserId !== user.id) window.setTimeout(()=>initializeUser(user.id),0);
+}
+
+function showPasswordRecoveryView(description='رمز عبور جدیدت را وارد کن.') {
+  passwordRecoveryMode = true;
+  $('authView').classList.add('hidden');
+  $('appView').classList.add('hidden');
+  $('passwordRecoveryView').classList.remove('hidden');
+  $('passwordRecoveryDescription').textContent = description;
+  $('passwordRecoveryMessage').classList.add('hidden');
+  $('passwordRecoveryForm').reset();
+}
+
+function setAuthMode(mode) {
+  authMode = mode;
+  const signup = mode === 'signup';
+  $('authTitle').textContent = signup ? 'ساخت حساب کاربری' : 'ورود به دفتر مطالعاتی';
+  $('authDescription').textContent = signup
+    ? 'با ایمیل و رمز عبور حساب خودت را بساز.'
+    : 'با ایمیل و رمز عبور وارد شو. برای ورود معمولی هیچ لینک ورود یا کد ایمیلی ارسال نمی‌شود.';
+  $('passwordConfirmWrap').classList.toggle('hidden', !signup);
+  $('password').autocomplete = signup ? 'new-password' : 'current-password';
+  $('authSubmit').textContent = signup ? 'ثبت‌نام' : 'ورود';
+  $('authModeToggle').textContent = signup ? 'قبلاً حساب ساخته‌ای؟ ورود' : 'ایجاد حساب جدید';
+  $('forgotPasswordBtn').classList.toggle('hidden', signup);
+  $('authMessage').classList.add('hidden');
+}
+
+async function handleAuthSubmit(event) {
+  event.preventDefault();
+  if (!client) { setNotice($('authMessage'),'اتصال به Supabase برقرار نیست. صفحه را تازه‌سازی کن و اتصال اینترنت را بررسی کن.','error'); return; }
+  const button = $('authSubmit');
+  const email = $('email').value.trim();
+  const password = $('password').value;
+  button.disabled = true;
+  try {
+    if (authMode === 'signup') {
+      const confirmation = $('passwordConfirm').value;
+      if (password.length < 8) throw new Error('رمز عبور باید حداقل ۸ نویسه داشته باشد.');
+      if (password !== confirmation) throw new Error('تکرار رمز عبور با رمز اصلی یکسان نیست.');
+      const redirectTo = new URL(location.pathname, location.origin).href;
+      const {data,error} = await client.auth.signUp({email,password,options:{emailRedirectTo:redirectTo}});
+      if (error) throw error;
+      if (data.session) {
+        setNotice($('authMessage'),'حساب ساخته شد و وارد سایت شدی.','success');
+        showAuth(data.session);
+      } else {
+        setNotice($('authMessage'),'ثبت‌نام انجام شد. برای تأیید اولیه، ایمیل را باز کن و لینک تأیید را بزن. بعد از آن ورودهای بعدی فقط با ایمیل و رمز عبور خواهد بود.','success');
+      }
+    } else {
+      const {data,error} = await client.auth.signInWithPassword({email,password});
+      if (error) throw error;
+      showAuth(data.session);
+    }
+  } catch(error) {
+    const message = error.message || 'ورود یا ثبت‌نام انجام نشد.';
+    setNotice($('authMessage'),message,'error');
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function sendPasswordReset() {
+  if (!client) { setNotice($('authMessage'),'اتصال به Supabase برقرار نیست.','error'); return; }
+  const email = $('email').value.trim();
+  if (!email) { setNotice($('authMessage'),'ابتدا آدرس ایمیل حساب را وارد کن.','error'); $('email').focus(); return; }
+  const button = $('forgotPasswordBtn');
+  button.disabled = true;
+  try {
+    const redirectTo = new URL(location.pathname, location.origin).href;
+    const {error} = await client.auth.resetPasswordForEmail(email,{redirectTo});
+    if (error) throw error;
+    setNotice($('authMessage'),'اگر حسابی با این ایمیل وجود داشته باشد، پیام بازیابی رمز ارسال می‌شود. لینک را باز کن و رمز جدیدت را ثبت کن.','success');
+  } catch(error) {
+    setNotice($('authMessage'),error.message || 'ارسال درخواست بازیابی رمز انجام نشد.','error');
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function saveNewPassword(event) {
+  event.preventDefault();
+  const password = $('newPassword').value;
+  const confirmation = $('newPasswordConfirm').value;
+  if (password.length < 8) { setNotice($('passwordRecoveryMessage'),'رمز عبور باید حداقل ۸ نویسه داشته باشد.','error'); return; }
+  if (password !== confirmation) { setNotice($('passwordRecoveryMessage'),'تکرار رمز عبور با رمز اصلی یکسان نیست.','error'); return; }
+  const button = $('saveNewPasswordBtn');
+  button.disabled = true;
+  try {
+    const {error} = await client.auth.updateUser({password});
+    if (error) throw error;
+    passwordRecoveryMode = false;
+    $('passwordRecoveryForm').reset();
+    setNotice($('authMessage'),'رمز عبور با موفقیت ذخیره شد. از این پس با ایمیل و رمز عبور وارد شو.','success');
+    const {data,error:sessionError} = await client.auth.getSession();
+    if (sessionError) throw sessionError;
+    showAuth(data.session);
+    toast('رمز عبور به‌روزرسانی شد.');
+  } catch(error) {
+    setNotice($('passwordRecoveryMessage'),error.message || 'ذخیره رمز عبور انجام نشد.','error');
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function cancelPasswordRecovery() {
+  passwordRecoveryMode = false;
+  const {data,error} = await client.auth.getSession();
+  if (error) { showAuth(null); return; }
+  showAuth(data.session);
 }
 
 async function initializeUser(userId) {
@@ -238,7 +374,12 @@ async function saveChapterStatus(chapterId,status) {
   await loadAll(); toast('وضعیت فصل ذخیره شد.');
 }
 
-$('authForm').addEventListener('submit',sendMagicLink);
+$('authForm').addEventListener('submit',handleAuthSubmit);
+$('authModeToggle').addEventListener('click',()=>setAuthMode(authMode==='signin'?'signup':'signin'));
+$('forgotPasswordBtn').addEventListener('click',sendPasswordReset);
+$('passwordRecoveryForm').addEventListener('submit',saveNewPassword);
+$('cancelPasswordRecovery').addEventListener('click',cancelPasswordRecovery);
+$('changePasswordBtn').addEventListener('click',()=>showPasswordRecoveryView('برای تنظیم یا تغییر رمز عبور، رمز جدید را وارد کن.'));
 $('signOutBtn').addEventListener('click',async()=>{const {error}=await client.auth.signOut();if(error)toast(error.message);else toast('از حساب خارج شدی.');});
 $('pageTotalForm').addEventListener('submit',async event=>{event.preventDefault();const total=Number($('pageTotal').value);if(!Number.isInteger(total)||total<1){toast('تعداد صفحات باید یک عدد صحیح بزرگ‌تر از صفر باشد.');return;}const {error}=await client.from('user_book_settings').upsert({user_id:state.user.id,book_slug:BOOK,printed_page_count:total,updated_at:new Date().toISOString()},{onConflict:'user_id,book_slug'});if(error)toast('ذخیره مبنای پیشرفت ناموفق بود: '+error.message);else{await loadAll();toast('مبنای پیشرفت ذخیره شد.');}});
 $('nav').addEventListener('click',event=>{const button=event.target.closest('button[data-page]');if(!button)return;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b===button));document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$('page-'+button.dataset.page).classList.remove('hidden');});
@@ -344,8 +485,17 @@ $('backupFile').addEventListener('change',async event=>{
 if (!client) {
   setNotice($('authMessage'),'کتابخانه Supabase بارگذاری نشده است. اتصال اینترنت یا آدرس CDN را بررسی کن.','error');
 } else {
-  client.auth.onAuthStateChange((_event,session)=>{showAuth(session);});
-  client.auth.getSession().then(({data,error})=>{if(error)toast('خطای بررسی نشست: '+error.message);showAuth(data?.session||null);}).catch(error=>toast('خطای اتصال حساب: '+error.message));
+  client.auth.onAuthStateChange((event,session)=>{
+    if(event==='PASSWORD_RECOVERY') {
+      showPasswordRecoveryView('لینک بازیابی تأیید شد. رمز عبور جدیدت را ثبت کن.');
+      return;
+    }
+    showAuth(session);
+  });
+  client.auth.getSession().then(({data,error})=>{
+    if(error)toast('خطای بررسی نشست: '+error.message);
+    if(!passwordRecoveryMode)showAuth(data?.session||null);
+  }).catch(error=>toast('خطای اتصال حساب: '+error.message));
 }
 $('sessionDate').value=localToday();$('planDate').value=localToday();$('taskDate').value=localToday();
 </script>
