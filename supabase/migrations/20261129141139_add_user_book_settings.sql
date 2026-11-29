@@ -20,3 +20,6 @@ with check ((select auth.uid()) = user_id);
 
 revoke all on public.user_book_settings from anon, authenticated;
 grant select, insert, update, delete on public.user_book_settings to authenticated;
+
+create index user_book_settings_book_slug_idx
+  on public.user_book_settings(book_slug);
