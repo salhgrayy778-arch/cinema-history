@@ -33,7 +33,7 @@
   </form>
   <div class="row" style="justify-content:flex-start;margin-top:8px"><button id="forgotPasswordBtn" class="text-btn" type="button">رمز عبور را فراموش کرده‌ام</button></div>
   <div id="authMessage" class="notice hidden" role="status" aria-live="polite"></div>
-  <p id="authHelp" class="muted">تأیید ایمیل برای ثبت‌نام اولیه طبق تنظیم فعلی Supabase برقرار می‌ماند؛ اما ورودهای بعدی فقط با ایمیل و رمز عبور است.</p>
+  <p id="authHelp" class="muted">ثبت‌نام و ورود با ایمیل و رمز عبور انجام می‌شود. برای حذف تأیید ایمیل هنگام ثبت‌نام، گزینه Confirm email را در تنظیمات Supabase خاموش کن.</p>
 </section>
 <section id="passwordRecoveryView" class="auth-card hidden">
   <h2>تنظیم رمز عبور</h2>
@@ -176,7 +176,7 @@ async function handleAuthSubmit(event) {
         setNotice($('authMessage'),'حساب ساخته شد و وارد سایت شدی.','success');
         showAuth(data.session);
       } else {
-        setNotice($('authMessage'),'ثبت‌نام انجام شد. برای تأیید اولیه، ایمیل را باز کن و لینک تأیید را بزن. بعد از آن ورودهای بعدی فقط با ایمیل و رمز عبور خواهد بود.','success');
+        setNotice($('authMessage'),'حساب درخواست شد، اما Supabase هنوز تأیید ایمیل می‌خواهد. گزینه Confirm email را در تنظیمات Authentication پروژه خاموش کن و دوباره ثبت‌نام را انجام بده.','error');
       }
     } else {
       const {data,error} = await client.auth.signInWithPassword({email,password});
