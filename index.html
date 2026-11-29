@@ -87,13 +87,78 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opa
 .footer{color:#718078}
 @media(max-width:900px){body{background-attachment:scroll}}
 
+
+/* CINEMA NOTEBOOK THEMES — cover-inspired, restrained, high-contrast. */
+:root{color-scheme:light}
+html[data-theme="mint"]{
+ --bg:#e5f3eb;--paper:#fffdf6;--ink:#252a28;--muted:#6d7771;--green:#253b34;--green-2:#3e6452;
+ --line:#d5e4da;--gold:#d8b64e;--soft:#e7f2eb;--shadow:0 12px 30px rgba(27,54,41,.075)
+}
+html[data-theme="dark"]{
+ color-scheme:dark;--bg:#111a16;--paper:#1b2822;--ink:#e8eee8;--muted:#a3b2a8;--green:#263f34;--green-2:#3e6452;
+ --line:#34483d;--gold:#d7b65a;--soft:#24362d;--shadow:0 14px 34px rgba(0,0,0,.24)
+}
+html[data-theme="burgundy"]{
+ --bg:#f2e9e7;--paper:#fffaf6;--ink:#352624;--muted:#806f6c;--green:#573532;--green-2:#7b514a;
+ --line:#e3d2ce;--gold:#c5a15b;--soft:#f4e7e2;--shadow:0 12px 30px rgba(76,38,34,.08)
+}
+html[data-theme="navy"]{
+ --bg:#e9eff4;--paper:#fbfdff;--ink:#202f3c;--muted:#6b7b89;--green:#263e55;--green-2:#42627d;
+ --line:#d5dfe8;--gold:#c7a95e;--soft:#e6eef5;--shadow:0 12px 30px rgba(28,52,76,.08)
+}
+body{color:var(--ink);background:
+ radial-gradient(ellipse at 9% 9%,rgba(255,255,255,.78),transparent 35%),
+ radial-gradient(ellipse at 90% 17%,color-mix(in srgb,var(--green-2) 12%,transparent),transparent 34%),
+ repeating-linear-gradient(0deg,color-mix(in srgb,var(--green) 2%,transparent) 0 1px,transparent 1px 5px),
+ var(--bg);background-attachment:fixed}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.10;
+ background:repeating-linear-gradient(135deg,transparent 0 48px,color-mix(in srgb,var(--green) 13%,transparent) 48px 50px,transparent 50px 98px)}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.10;
+ background:
+ radial-gradient(circle at 8% 26%,transparent 0 38px,color-mix(in srgb,var(--gold) 30%,transparent) 39px 41px,transparent 42px),
+ radial-gradient(circle at 92% 78%,transparent 0 54px,color-mix(in srgb,var(--green-2) 25%,transparent) 55px 57px,transparent 58px),
+ repeating-linear-gradient(90deg,transparent 0 22px,color-mix(in srgb,var(--green) 9%,transparent) 22px 27px,transparent 27px 48px)}
+.shell{position:relative;z-index:1}
+.brand-mark{width:48px;height:48px;display:block;filter:drop-shadow(0 5px 10px rgba(28,57,43,.18))}
+.theme-control{display:flex;align-items:center;gap:7px;padding:4px 8px;border:1px solid var(--line);border-radius:11px;background:var(--paper)}
+.theme-control label{font-size:11px;color:var(--muted);white-space:nowrap}
+.theme-control select{min-width:105px;border:0!important;background:transparent!important;color:var(--ink)!important;padding:4px 2px!important;font-size:11px}
+.panel,.stat,.auth-card{background:var(--paper);border-color:var(--line);box-shadow:var(--shadow)}
+.film-record{background:var(--paper);border-color:var(--line);box-shadow:var(--shadow)}
+.reading-part>summary{background:var(--soft);color:var(--ink)}
+.hero{background:
+ radial-gradient(circle at 88% 18%,rgba(229,195,79,.16),transparent 25%),
+ linear-gradient(125deg,var(--green) 0%,var(--green-2) 100%);
+ box-shadow:0 16px 38px color-mix(in srgb,var(--green) 20%,transparent)}
+.btn.primary{background:var(--green);border-color:var(--green)}
+.btn.primary:hover{background:var(--green-2)}
+.sidebar{background:linear-gradient(155deg,#263a33 0%,#182b25 100%)}
+html[data-theme="dark"] .sidebar{background:linear-gradient(155deg,#0d1511 0%,#17241d 100%);border-color:#34483d}
+html[data-theme="dark"] .panel,html[data-theme="dark"] .stat,html[data-theme="dark"] .auth-card,
+html[data-theme="dark"] .film-record{background:#1b2822;color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] input,html[data-theme="dark"] textarea,html[data-theme="dark"] select{background:#142019;color:var(--ink);border-color:#405347}
+html[data-theme="dark"] .notice{background:#25362d;color:#dfe9df;border-color:#405347}
+html[data-theme="dark"] .reading-part>summary{background:#25362d}
+html[data-theme="dark"] .film-poster{background:#263a30}
+html[data-theme="dark"] .theme-control{background:#1b2822;border-color:#34483d}
+html[data-theme="dark"] .theme-control select{background:transparent!important}
+html[data-theme="dark"] .muted{color:var(--muted)}
+html[data-theme="burgundy"] .sidebar{background:linear-gradient(155deg,#51312f 0%,#392523 100%)}
+html[data-theme="burgundy"] .hero{background:linear-gradient(125deg,#563632 0%,#80544d 100%)}
+html[data-theme="navy"] .sidebar{background:linear-gradient(155deg,#243d55 0%,#192e42 100%)}
+html[data-theme="navy"] .hero{background:linear-gradient(125deg,#263e55 0%,#42627d 100%)}
+.top-actions{gap:8px;flex-wrap:wrap}
+@media(max-width:700px){.theme-control{width:100%;justify-content:space-between}.theme-control select{flex:1}.top-actions{width:100%}}
+
 </style>
 </head>
 <body>
 <div class="shell">
 <header class="topbar">
   <div class="brand"><img class="brand-mark" src="assets/cinema-history-mark.svg" alt="نشان دفتر تاریخ سینما"><div><h1>دفتر تاریخ سینما</h1><p>دفتر پژوهشی · ترجمهٔ فارسی · ویرایش دوم</p></div></div>
-  <div class="top-actions"><span id="userLabel" class="user-label"></span><button id="exportBtn" class="btn hidden" type="button">خروجی پشتیبان</button><button id="importBtn" class="btn hidden" type="button">بازیابی پشتیبان</button><input id="backupFile" type="file" accept="application/json,.json" hidden><button id="changePasswordBtn" class="btn hidden" type="button">تنظیم رمز</button><button id="signOutBtn" class="btn hidden" type="button">خروج</button></div>
+  <div class="top-actions">
+    <div class="theme-control"><label for="themeSelect">پوسته</label><select id="themeSelect" aria-label="انتخاب پوسته"><option value="mint">سبز جلد کتاب</option><option value="dark">دارک</option><option value="burgundy">زرشکی</option><option value="navy">سرمه‌ای</option></select></div>
+    <span id="userLabel" class="user-label"></span><button id="exportBtn" class="btn hidden" type="button">خروجی پشتیبان</button><button id="importBtn" class="btn hidden" type="button">بازیابی پشتیبان</button><input id="backupFile" type="file" accept="application/json,.json" hidden><button id="changePasswordBtn" class="btn hidden" type="button">تنظیم رمز</button><button id="signOutBtn" class="btn hidden" type="button">خروج</button></div>
 </header>
 <section id="authView" class="auth-card">
   <h2 id="authTitle">ورود به دفتر مطالعاتی</h2>
@@ -185,6 +250,19 @@ const BOOK = 'bordwell-thompson-film-history-fa';
 const LEGACY_KEY = 'cinema-history-notebook-v1';
 const TOTAL_PRINTED_PAGES = 1004; // Full printed pagination: introduction through index, not the 1053 scanned PDF pages.
 const $ = id => document.getElementById(id);
+const THEME_KEY = 'cinema-history-theme-v1';
+function applyTheme(name) {
+  const allowed = ['mint','dark','burgundy','navy'];
+  const theme = allowed.includes(name) ? name : 'mint';
+  document.documentElement.dataset.theme = theme;
+  const selector = $('themeSelect');
+  if (selector) selector.value = theme;
+  try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+}
+let initialTheme = 'mint';
+try { initialTheme = localStorage.getItem(THEME_KEY) || 'mint'; } catch (_) {}
+applyTheme(initialTheme);
+$('themeSelect')?.addEventListener('change', event => applyTheme(event.target.value));
 const fa = n => Number(n || 0).toLocaleString('fa-IR');
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const localToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
