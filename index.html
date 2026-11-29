@@ -499,7 +499,7 @@ async function initializeUser(userId) {
     await importLegacyIfPresent();
     await ensureDailyRoutine();
     // Resume TMDB enrichment automatically after sign-in; progress is persisted per film in Supabase.
-    if (state.films.some(f => f.tmdb_match_status === 'not_checked')) {
+    if (state.films.some(f => f.tmdb_match_status === 'not_checked' || (['needs_review','not_found'].includes(f.tmdb_match_status) && !f.tmdb_checked_at))) {
       $('tmdbProgress').textContent='تکمیل خودکار اطلاعات TMDB پس از ورود آغاز می‌شود و با هر بار ورود ادامه پیدا می‌کند.';
       window.setTimeout(() => {
         if (state.user?.id === userId && $('tmdbAutoButton') && !$('tmdbAutoButton').disabled) $('tmdbAutoButton').click();
@@ -739,8 +739,8 @@ function renderFilms() {
   const watched=state.filmRecords.filter(r=>r.watch_status==='watched').length;
   const needsReview=state.films.filter(f=>f.tmdb_match_status==='needs_review').length;
   const tmdbMatched=state.films.filter(f=>f.tmdb_match_status==='matched').length;
-  const tmdbRemaining=state.films.filter(f=>['not_checked','error'].includes(f.tmdb_match_status)).length;
-  $('tmdbProgress').textContent=`TMDB: ${fa(tmdbMatched)} تطبیق‌شده · ${fa(needsReview)} نیازمند انتخاب · ${fa(tmdbRemaining)} بررسی‌نشده یا خطادار`;
+  const tmdbRemaining=state.films.filter(f=>f.tmdb_match_status==='not_checked'||(['needs_review','not_found'].includes(f.tmdb_match_status)&&!f.tmdb_checked_at)).length;
+  $('tmdbProgress').textContent=`TMDB: ${fa(tmdbMatched)} تطبیق‌شده · ${fa(needsReview)} نیازمند انتخاب · ${fa(tmdbRemaining)} در انتظار بررسی خودکار`;
   $('filmCount').textContent=`${fa(arr.length)} عنوان در این فیلتر · ${fa(state.films.length)} عنوان کتاب · ${fa(watched)} تماشا‌شده · ${fa(needsReview)} نیازمند تطبیق`;
   $('filmList').innerHTML=arr.length?arr.map(f=>{
     const record=records.get(Number(f.id));
