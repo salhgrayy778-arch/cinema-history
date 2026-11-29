@@ -53,6 +53,40 @@ body{background:linear-gradient(180deg,#edf7f1 0%,#f2f1e9 100%)}
 @media(max-width:1050px){.film-grid{grid-template-columns:1fr}}
 @media(max-width:620px){.film-page-head{align-items:stretch}.film-filters{min-width:0;width:100%;flex-direction:column;align-items:stretch}.film-filters .search,.film-filters select{max-width:none}.film-toolbar{align-items:flex-start;flex-direction:column}.film-toolbar button{width:100%}.film-record{grid-template-columns:94px minmax(0,1fr);gap:10px;padding:9px}.film-poster{width:94px}.film-title{font-size:12px}.tmdb-credit{justify-content:flex-start}.tmdb-credit img{width:62px}}
 
+
+/* BOOK-COVER IDENTITY: mint paper, charcoal title panel, clapperboard diagonals. */
+:root{--bg:#e5f3eb;--paper:#fffdf6;--ink:#252a28;--muted:#6d7771;--green:#253b34;--green-2:#3e6452;--line:#d5e4da;--gold:#e3c34f;--soft:#e7f2eb;--shadow:0 12px 30px rgba(27,54,41,.075)}
+html{background:#e5f3eb}
+body{background:
+ radial-gradient(ellipse at 12% 8%,rgba(255,255,255,.82),transparent 36%),
+ radial-gradient(ellipse at 88% 18%,rgba(193,229,207,.42),transparent 34%),
+ repeating-linear-gradient(0deg,rgba(51,85,65,.018) 0px,rgba(51,85,65,.018) 1px,transparent 1px,transparent 5px),
+ linear-gradient(145deg,#dff2e7 0%,#edf4ed 42%,#e8eee6 100%);
+ background-attachment:fixed}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.22;background:
+ repeating-linear-gradient(135deg,transparent 0 42px,rgba(36,58,48,.035) 42px 44px,transparent 44px 86px)}
+.shell{position:relative}
+.topbar{padding:10px 0 16px;border-bottom:1px solid rgba(37,59,52,.13)}
+.brand-mark{filter:drop-shadow(0 5px 10px rgba(28,57,43,.18))}
+.sidebar{background:linear-gradient(155deg,#263a33 0%,#182b25 100%);border:1px solid rgba(232,244,234,.16)}
+.hero{background:
+ radial-gradient(circle at 88% 18%,rgba(229,195,79,.16),transparent 25%),
+ linear-gradient(125deg,#203a30 0%,#355746 65%,#42644f 100%);
+ box-shadow:0 16px 38px rgba(26,56,41,.16)}
+.hero:before{content:"";position:absolute;left:22px;top:18px;width:132px;height:24px;opacity:.17;transform:rotate(-8deg);
+ background:repeating-linear-gradient(135deg,#f6f1dc 0 11px,transparent 11px 22px);pointer-events:none}
+.panel,.stat,.auth-card{background:rgba(255,253,246,.94);backdrop-filter:blur(5px);border-color:#d6e3d9}
+.stat{border-top:2px solid #d5b44b}
+.reading-part>summary{background:#f1f7f0}
+.film-record{background:#fffdf7;border-color:#d6e3d9;box-shadow:0 9px 22px rgba(30,55,42,.07)}
+.film-poster{background:#e4efe7}
+.btn.primary{background:#263f34;border-color:#263f34}
+.btn.primary:hover{background:#3a5b49}
+.extraction-note{background:#f6f7ed;border-color:#e6dfc5}
+.tmdb-review{background:#f2f6ef}
+.footer{color:#718078}
+@media(max-width:900px){body{background-attachment:scroll}}
+
 </style>
 </head>
 <body>
@@ -127,7 +161,7 @@ body{background:linear-gradient(180deg,#edf7f1 0%,#f2f1e9 100%)}
         <div><h2>فیلم‌شناسی کتاب</h2><p>آثار نام‌برده‌شده در کتاب، با اطلاعات تکمیلی TMDB و ارجاعات دقیق</p><span id="filmCount" class="muted">در حال بارگذاری…</span></div>
         <div class="film-filters"><input id="filmSearch" class="search" type="search" placeholder="عنوان، کارگردان، کشور یا جنبش"><select id="filmFilter"><option value="all">همه فیلم‌ها</option><option value="to_watch">برای تماشا</option><option value="watched">تماشا شده</option><option value="rewatch">بازبینی</option><option value="needs_review">نیازمند تطبیق TMDB</option><option value="not_found">بدون نتیجه TMDB</option><option value="error">خطای دریافت</option></select></div>
       </div>
-      <div class="film-toolbar panel"><div><strong>آرشیو فیلم‌های کتاب</strong><p id="tmdbProgress" class="muted">اطلاعات TMDB هنوز برای همه فیلم‌ها بررسی نشده است.</p></div><button id="tmdbAutoButton" class="btn primary" type="button">تکمیل اطلاعات با TMDB</button></div>
+      <div class="film-toolbar panel"><div><strong>آرشیو فیلم‌های کتاب</strong><p id="tmdbProgress" class="muted">پس از ورود، بررسی و تکمیل اطلاعات TMDB به‌صورت خودکار ادامه پیدا می‌کند.</p></div><button id="tmdbAutoButton" class="btn primary" type="button">تکمیل اطلاعات با TMDB</button></div>
       <div class="notice extraction-note"><strong>قاعده ثبت اطلاعات</strong> ارجاع کتاب و عنوان ثبت‌شده در منبع دست‌نخورده می‌ماند. اطلاعات پوستر، کارگردان، تاریخ اکران، بازیگران و امتیاز از TMDB جداگانه نگهداری می‌شوند. تطبیق‌های مبهم فقط پس از انتخاب تو تأیید خواهند شد.</div>
       <div id="filmList" class="film-grid"><div class="empty">در حال دریافت فهرست فیلم‌ها…</div></div>
       <div class="tmdb-credit"><img src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue.svg" alt="TMDB" loading="lazy"><div><strong>اطلاعات تکمیلی از TMDB</strong><p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p><a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database</a> · <a href="https://www.themoviedb.org/about/logos-attribution" target="_blank" rel="noopener">راهنمای نشان و انتساب TMDB</a></div></div>
@@ -302,6 +336,13 @@ async function initializeUser(userId) {
   try {
     await loadAll();
     await importLegacyIfPresent();
+    // Resume TMDB enrichment automatically after sign-in; progress is persisted per film in Supabase.
+    if (state.films.some(f => f.tmdb_match_status === 'not_checked')) {
+      $('tmdbProgress').textContent='تکمیل خودکار اطلاعات TMDB پس از ورود آغاز می‌شود و با هر بار ورود ادامه پیدا می‌کند.';
+      window.setTimeout(() => {
+        if (state.user?.id === userId && $('tmdbAutoButton') && !$('tmdbAutoButton').disabled) $('tmdbAutoButton').click();
+      }, 1400);
+    }
   } catch (error) {
     lastLoadedUserId = null;
     toast('بارگذاری اولیه کامل نشد. صفحه را تازه‌سازی کن و دوباره وارد شو: ' + error.message);
