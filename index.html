@@ -253,20 +253,6 @@ async function initializeUser(userId) {
   }
 }
 
-async function sendMagicLink(event) {
-  event.preventDefault();
-  if (!client) { setNotice($('authMessage'),'کتابخانه اتصال به Supabase بارگذاری نشده است. صفحه را تازه‌سازی کن یا اتصال اینترنت را بررسی کن.','error'); return; }
-  const button=$('authSubmit'); button.disabled=true;
-  try {
-    const email=$('email').value.trim();
-    const redirectTo = new URL(location.pathname, location.origin).href;
-    const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:redirectTo}});
-    if(error) throw error;
-    setNotice($('authMessage'),'لینک ورود ارسال شد. ایمیل را باز کن و لینک را در همین مرورگر دنبال کن. اگر ایمیل را نمی‌بینی، پوشه Spam را هم بررسی کن.');
-  } catch(error) { setNotice($('authMessage'),error.message || 'ارسال لینک ورود ناموفق بود.','error'); }
-  finally { button.disabled=false; }
-}
-
 async function loadAll() {
   if (!state.user || !client) return;
   if (loadingPromise) return loadingPromise;
