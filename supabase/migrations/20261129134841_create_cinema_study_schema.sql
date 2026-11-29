@@ -224,4 +224,4 @@ create index notes_chapter_id_idx on public.notes(chapter_id);
 create index notes_study_session_id_idx on public.notes(study_session_id);
 create index study_sessions_book_slug_idx on public.study_sessions(book_slug);
 create index study_sessions_chapter_id_idx on public.study_sessions(chapter_id);
-create unique index study_sessions_user_legacy_id_uidx on public.study_sessions(user_id,legacy_id) where legacy_id is not null;
+create unique index study_sessions_user_legacy_id_uidx on public.study_sessions(user_id,legacy_id) ;
