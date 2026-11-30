@@ -2,6 +2,19 @@
 -- The heading "برخی کشورهای تولیدکننده کوچک‌تر" was omitted from the earlier TOC batch.
 -- It is cross-checked against the uploaded PDF body page 246 (physical PDF page 262).
 begin;
+-- Move the existing notes/questions row first so order 11 is available.
+update public.chapter_sections s
+set section_order=12,
+    start_page_printed=248,
+    end_page_printed=253,
+    source_pdf_page=264,
+    extraction_status='verified',
+    updated_at=now()
+from public.chapters c
+where c.chapter_number=8
+  and s.chapter_id=c.id
+  and s.title_fa='نکته‌ها و پرسش‌ها';
+
 update public.chapter_sections s
 set end_page_printed=245,
     updated_at=now()
@@ -22,17 +35,4 @@ on conflict (chapter_id,section_order) do update set
  source_pdf_page=excluded.source_pdf_page,
  extraction_status='verified',
  updated_at=now();
-
-update public.chapter_sections s
-set section_order=12,
-    start_page_printed=248,
-    end_page_printed=253,
-    source_pdf_page=264,
-    extraction_status='verified',
-    updated_at=now()
-from public.chapters c
-where c.chapter_number=8
-  and s.chapter_id=c.id
-  and s.section_order=11
-  and s.title_fa='نکته‌ها و پرسش‌ها';
 commit;
