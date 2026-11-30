@@ -77,11 +77,14 @@
       $(input).value = '';
       if (filter) $(filter).value = 'all';
       if (extraFilter) $(extraFilter).value = 'all';
-      render();
+      if (page !== 'films') render();
     }
     search.close();
-    navigate(page);
-    if (page === 'films' && id && typeof window.revealFilmRecord === 'function') await window.revealFilmRecord(id);
+    if (page === 'films' && id && typeof window.revealFilmRecord === 'function') {
+      window.filmRenderDirty = false;
+      navigate(page);
+      await window.revealFilmRecord(id);
+    } else navigate(page);
     const record = app.querySelector(selector);
     if (!record) return;
     let parent = record.parentElement;
