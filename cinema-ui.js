@@ -65,7 +65,7 @@
       .replace(/[۰-۹٠-٩]/gu, digit => String(digit.charCodeAt(0) & 15))
       .replace(/\s+/gu, ' ').trim();
   }
-  function openRecord(page, selector, id) {
+  async function openRecord(page, selector, id) {
     const view = {
       chapters: ['chapterSearch', 'chapterStatusFilter', renderChapters],
       films: ['filmSearch', 'filmFilter', renderFilms, 'filmChapterFilter'],
@@ -81,7 +81,7 @@
     }
     search.close();
     navigate(page);
-    if (page === 'films' && id && typeof window.revealFilmRecord === 'function') window.revealFilmRecord(id);
+    if (page === 'films' && id && typeof window.revealFilmRecord === 'function') await window.revealFilmRecord(id);
     const record = app.querySelector(selector);
     if (!record) return;
     let parent = record.parentElement;
