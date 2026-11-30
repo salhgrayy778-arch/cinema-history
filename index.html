@@ -1120,7 +1120,7 @@ $('chapterStatusFilter').addEventListener('change',renderChapters);
 $('chapterList').addEventListener('click',event=>{
   const chapterFilms=event.target.closest('[data-open-chapter-films]');
   if(!chapterFilms)return;
-  $('filmSearch').value='';$('filmFilter').value='all';$('filmChapterFilter').value=chapterFilms.dataset.openChapterFilms;filmPageIndex=0;
+  renderFilms();$('filmSearch').value='';$('filmFilter').value='all';$('filmChapterFilter').value=chapterFilms.dataset.openChapterFilms;filmPageIndex=0;
   document.querySelector('#nav [data-page="films"]').click();
 });
 $('chapterList').addEventListener('click',event=>{
