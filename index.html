@@ -415,6 +415,7 @@ const FILM_PAGE_SIZE=24;
 let filmSearchIndex=new Map();
 let filmMentionsIndex=new Map();
 let chapterFilmCounts=new Map();
+let chapterFilmIds=new Map();
 let assignedFilmIds=new Set();
 let editingSession = null;
 let lastLoadedUserId = null;
@@ -697,6 +698,7 @@ function renderDashboard() {
 }
 function renderChapters() {
   const readSet=readPageSet(),query=($('chapterSearch')?.value||'').trim().toLowerCase(),filter=$('chapterStatusFilter')?.value||'all';
+  const watchedFilmIds=new Set(state.filmRecords.filter(record=>record.watch_status==='watched').map(record=>Number(record.film_id)));
   let sectionCount=0;
   const renderSections=(start,end,chapterId,chapterTitle,sourceSections=[])=>{
     const units=[];
@@ -762,11 +764,16 @@ function renderChapters() {
       const chapterHeadings=state.chapterSections.filter(s=>Number(s.chapter_id)===Number(c.id));
       const sections=renderSections(c.start_page_printed,c.end_page_printed,c.id,c.title_fa,chapterHeadings);
       const sectionTotal=chapterHeadings.reduce((sum,s)=>sum+Math.ceil((Number(s.end_page_printed)-Number(s.start_page_printed)+1)/10),0)||makeStudySections(c.start_page_printed,c.end_page_printed).length;
+      const chapterFilmSet=chapterFilmIds.get(Number(c.id))||new Set();
+      const chapterFilmTotal=chapterFilmSet.size;
+      const chapterFilmWatched=[...chapterFilmSet].filter(filmId=>watchedFilmIds.has(filmId)).length;
+      const chapterFilmProgress=chapterFilmTotal?`<div class="chapter-film-progress"><div class="chapter-film-progress-label"><span>تماشای فیلم‌های این فصل</span><strong>${fa(chapterFilmWatched)} از ${fa(chapterFilmTotal)}</strong></div><div class="chapter-film-track"><span style="width:${Math.round(chapterFilmWatched/chapterFilmTotal*100)}%"></span></div><button class="btn small" type="button" data-open-chapter-films="${c.id}">نمایش فیلم‌های فصل</button></div>`:'';
       return `<article class="chapter-block" data-search-chapter="${esc(c.id)}">
         <div class="chapter-block-head">
           <div class="chapter-heading"><span class="chapter-no">${fa(c.chapter_number)}</span><div><div class="chapter-title">${esc(c.title_fa)}</div><div class="chapter-sub">صفحات ${fa(c.start_page_printed)} تا ${fa(c.end_page_printed)} · ${fa(chapterTotal)} صفحه${c.historical_period?' · '+esc(c.historical_period):''}</div></div></div>
           <div class="chapter-controls"><span class="reading-status ${status==='completed'?'completed':status==='in_progress'?'in_progress':''}">${statusLabel(status)}</span><select data-chapter-status="${c.id}" aria-label="وضعیت فصل ${fa(c.chapter_number)}"><option value="not_started" ${status==='not_started'?'selected':''}>شروع‌نشده</option><option value="in_progress" ${status==='in_progress'?'selected':''}>در حال مطالعه</option><option value="completed" ${status==='completed'?'selected':''}>تکمیل‌شده</option></select></div>
         </div>
+        ${chapterFilmProgress}
         <details class="chapter-sections" ${groupIndex===0&&index===0?'open':''}><summary>تقسیم‌بندی مطالعه · ${fa(sectionTotal)} بخش · ${fa(chapterRead)} از ${fa(chapterTotal)} صفحه ثبت شده</summary><div class="section-grid">${sections}</div></details>
       </article>`;
     }).join('');
@@ -831,7 +838,7 @@ function rebuildFilmIndexes() {
     const searchable=[film.title_original,film.title_fa,film.tmdb_title,film.tmdb_original_title,film.director,film.tmdb_director,film.tmdb_created_by,film.country,film.tmdb_overview,(film.tmdb_genres||[]).map(g=>g.name).join(' '),(film.tmdb_networks||[]).map(n=>n.name).join(' '),(film.tmdb_cast||[]).map(p=>p.name).join(' ')].filter(Boolean).join(' ');
     filmSearchIndex.set(Number(film.id),normalizeFilmSearch(searchable));
   }
-  filmMentionsIndex=new Map();chapterFilmCounts=new Map();assignedFilmIds=new Set();
+  filmMentionsIndex=new Map();chapterFilmCounts=new Map();chapterFilmIds=new Map();assignedFilmIds=new Set();
   const chapterSets=new Map();
   for(const mention of state.mentions){
     const filmId=Number(mention.film_id);
@@ -844,6 +851,7 @@ function rebuildFilmIndexes() {
       chapterSets.get(chapterId).add(filmId);
     }
   }
+  chapterFilmIds=chapterSets;
   chapterFilmCounts=new Map([...chapterSets].map(([chapterId,films])=>[chapterId,films.size]));
 }
 function renderFilms() {
@@ -1109,6 +1117,12 @@ $('pageTotalForm').addEventListener('submit',async event=>{event.preventDefault(
 $('chapterList').addEventListener('change',event=>{const select=event.target.closest('[data-chapter-status]');if(select)saveChapterStatus(select.dataset.chapterStatus,select.value);});
 $('chapterSearch').addEventListener('input',renderChapters);
 $('chapterStatusFilter').addEventListener('change',renderChapters);
+$('chapterList').addEventListener('click',event=>{
+  const chapterFilms=event.target.closest('[data-open-chapter-films]');
+  if(!chapterFilms)return;
+  $('filmSearch').value='';$('filmFilter').value='all';$('filmChapterFilter').value=chapterFilms.dataset.openChapterFilms;filmPageIndex=0;
+  document.querySelector('#nav [data-page="films"]').click();
+});
 $('chapterList').addEventListener('click',event=>{
   const button=event.target.closest('[data-study-section]');
   if(!button)return;
