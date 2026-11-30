@@ -411,6 +411,11 @@ const localToday = () => { const d = new Date(); return `${d.getFullYear()}-${St
 const client = window.supabase?.createClient ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
 const state = { user:null, book:null, settings:null, chapters:[], chapterSections:[], progress:[], sessions:[], notes:[], terms:[], films:[], mentions:[], filmRecords:[], plans:[], tasks:[] };
 let filmPageIndex=0;
+let filmDetailsCache=new Map();
+let filmDetailsPending=new Map();
+let filmDetailsGeneration=0;
+let filmDetailsViewKey='';
+window.filmRenderDirty=true;
 const FILM_PAGE_SIZE=24;
 let filmSearchIndex=new Map();
 let filmMentionsIndex=new Map();
@@ -615,7 +620,7 @@ async function loadAll(options={}) {
       client.from('study_sessions').select('*').eq('user_id',uid).eq('book_slug',BOOK).order('study_date',{ascending:false}).order('created_at',{ascending:false}),
       client.from('notes').select('*').eq('user_id',uid).eq('book_slug',BOOK).order('created_at',{ascending:false}),
       client.from('glossary_terms').select('*').eq('user_id',uid).eq('book_slug',BOOK).order('term'),
-      refreshCatalog?client.from('films').select('*').order('release_year',{ascending:true}):Promise.resolve({data:state.films,error:null}),
+      refreshCatalog?client.from('films').select('id,title_original,title_fa,release_year,director,country,source_status,tmdb_match_status,tmdb_checked_at,tmdb_title,tmdb_original_title,tmdb_release_date,tmdb_poster_path,tmdb_vote_average,tmdb_vote_count,tmdb_director,tmdb_genres,tmdb_original_language,tmdb_production_countries,tmdb_imdb_id,tmdb_url,tmdb_retry_count,tmdb_media_type,tmdb_last_air_date,tmdb_season_count,tmdb_episode_count,tmdb_episode_runtime_minutes,tmdb_runtime_minutes,tmdb_created_by,tmdb_networks,tmdb_tv_status,tmdb_candidates').order('release_year',{ascending:true}):Promise.resolve({data:state.films,error:null}),
       refreshCatalog?client.from('film_mentions').select('*').order('page_number'):Promise.resolve({data:state.mentions,error:null}),
       client.from('film_user_records').select('*').eq('user_id',uid).order('created_at',{ascending:false}),
       client.from('daily_study_plans').select('*').eq('user_id',uid).order('plan_date',{ascending:false}),
@@ -624,7 +629,7 @@ async function loadAll(options={}) {
     const failed=queries.find(q=>q.error);
     if(failed) throw failed.error;
     [state.book,state.settings,state.chapters,state.chapterSections,state.progress,state.sessions,state.notes,state.terms,state.films,state.mentions,state.filmRecords,state.plans,state.tasks]=queries.map(q=>q.data || []);
-    if(refreshCatalog) rebuildFilmIndexes();
+    if(refreshCatalog){filmDetailsGeneration++;filmDetailsCache.clear();filmDetailsPending.clear();filmDetailsViewKey='';window.filmRenderDirty=true;rebuildFilmIndexes();}
     if (!state.book) throw new Error('رکورد کتاب در جدول books پیدا نشد.');
     $('appView').dataset.loadedUser = uid;
     renderAll(); $('syncState').textContent='همگام‌سازی انجام شد';
@@ -679,6 +684,7 @@ function sessionChapterTitle(session) {
 function renderAll() {
   renderDashboard(); renderChapters(); renderSessions(); renderNotes(); renderTerms();
   if(!$('page-films').classList.contains('hidden')) renderFilms();
+  else window.filmRenderDirty=true;
   renderPlans(); populateSelects();
 }
 function renderDashboard() {
@@ -835,7 +841,7 @@ function normalizeFilmSearch(value) {
 function rebuildFilmIndexes() {
   filmSearchIndex=new Map();
   for(const film of state.films){
-    const searchable=[film.title_original,film.title_fa,film.tmdb_title,film.tmdb_original_title,film.director,film.tmdb_director,film.tmdb_created_by,film.country,film.tmdb_overview,(film.tmdb_genres||[]).map(g=>g.name).join(' '),(film.tmdb_networks||[]).map(n=>n.name).join(' '),(film.tmdb_cast||[]).map(p=>p.name).join(' ')].filter(Boolean).join(' ');
+    const searchable=[film.title_original,film.title_fa,film.tmdb_title,film.tmdb_original_title,film.director,film.tmdb_director,film.tmdb_created_by,film.country,film.release_year,(film.tmdb_genres||[]).map(g=>g.name).join(' '),(film.tmdb_networks||[]).map(n=>n.name).join(' ')].filter(Boolean).join(' ');
     filmSearchIndex.set(Number(film.id),normalizeFilmSearch(searchable));
   }
   filmMentionsIndex=new Map();chapterFilmCounts=new Map();chapterFilmIds=new Map();assignedFilmIds=new Set();
@@ -853,6 +859,34 @@ function rebuildFilmIndexes() {
   }
   chapterFilmIds=chapterSets;
   chapterFilmCounts=new Map([...chapterSets].map(([chapterId,films])=>[chapterId,films.size]));
+}
+async function ensureFilmDetails(filmIds) {
+  const ids=[...new Set(filmIds.map(Number))].filter(Number.isFinite);
+  const waiting=[];
+  const missing=[];
+  for(const id of ids){
+    if(filmDetailsCache.has(id))continue;
+    const pending=filmDetailsPending.get(id);
+    if(pending)waiting.push(pending);
+    else missing.push(id);
+  }
+  if(missing.length){
+    const generation=filmDetailsGeneration;
+    const request=(async()=>{
+      const {data,error}=await client.from('films').select('id,tmdb_overview,tmdb_cast').in('id',missing);
+      if(error)throw error;
+      if(generation!==filmDetailsGeneration)return;
+      const byId=new Map((data||[]).map(row=>[Number(row.id),row]));
+      for(const id of missing)filmDetailsCache.set(id,byId.get(id)||{});
+    })();
+    let tracked;
+    tracked=request.finally(()=>{
+      for(const id of missing)if(filmDetailsPending.get(id)===tracked)filmDetailsPending.delete(id);
+    });
+    for(const id of missing)filmDetailsPending.set(id,tracked);
+    waiting.push(tracked);
+  }
+  await Promise.all(waiting);
 }
 function renderFilms() {
   const q=normalizeFilmSearch($('filmSearch').value);
@@ -897,7 +931,27 @@ function renderFilms() {
   const autoStatus=$('tmdbAutoStatus');
   if(autoStatus)autoStatus.textContent=tmdbQueueRemaining>0?'بررسی خودکار در پس‌زمینه فعال است':'بررسی خودکار تکمیل شد';
   $('filmCount').textContent=`${fa(arr.length)} عنوان در این فیلتر · ${fa(state.films.length)} عنوان کتاب · ${fa(watched)} تماشا‌شده · ${fa(needsReview)} نیازمند تطبیق`;
-  $('filmList').innerHTML=arr.length?pageFilms.map(f=>{
+  const missingDetails=pageFilms.filter(f=>!filmDetailsCache.has(Number(f.id)));
+  if(missingDetails.length){
+    const requestKey=pageFilms.map(f=>f.id).join(',');
+    filmDetailsViewKey=requestKey;
+    window.filmRenderDirty=false;
+    $('filmList').innerHTML='<div class="film-loading" role="status"><span class="film-spinner" aria-hidden="true"></span><strong>در حال آماده‌سازی فیلم‌شناسی</strong><span>جزئیات '+fa(missingDetails.length)+' اثر از صفحه جاری دریافت می‌شود؛ آرشیو کامل دوباره بارگذاری نمی‌شود.</span></div>';
+    ensureFilmDetails(missingDetails.map(f=>f.id)).then(()=>{
+      window.filmRenderDirty=true;
+      if(filmDetailsViewKey===requestKey&&!$('page-films').classList.contains('hidden'))renderFilms();
+    }).catch(error=>{
+      window.filmRenderDirty=true;
+      if(filmDetailsViewKey===requestKey&&!$('page-films').classList.contains('hidden')){
+        window.filmRenderDirty=false;
+        $('filmList').innerHTML='<div class="film-loading film-loading-error" role="alert"><strong>دریافت جزئیات این صفحه کامل نشد.</strong><span>اتصال را بررسی کن و دوباره تلاش کن.</span><button class="btn small primary" type="button" data-retry-film-details>تلاش دوباره</button></div>';
+      }
+      console.warn('Film detail page could not be loaded',error);
+    });
+    return;
+  }
+  filmDetailsViewKey=pageFilms.map(f=>f.id).join(',');
+  $('filmList').innerHTML=arr.length?pageFilms.map(base=>{const f={...base,...(filmDetailsCache.get(Number(base.id))||{})};
     const record=records.get(Number(f.id));
     const mentions=mentionsByFilm.get(Number(f.id))||[];
     const refs=mentions.map(m=>{const c=chaptersById.get(Number(m.chapter_id));return `${c?'فصل '+fa(c.chapter_number)+' · '+esc(c.title_fa):'بخش نامشخص'}${m.page_number?'، صفحهٔ چاپی '+fa(m.page_number):''}`}).join(' · ');
@@ -950,6 +1004,7 @@ function renderFilms() {
       </div>
     </article>`;
   }).join(''):`<div class="empty">${state.films.length?'فیلمی با این عبارت یا فیلتر پیدا نشد.':'هنوز فیلمی در آرشیو ثبت نشده است.'}</div>`;
+  window.filmRenderDirty=false;
 }
 window.revealFilmRecord=function(filmId){
   const index=state.films.findIndex(f=>Number(f.id)===Number(filmId));
@@ -1220,6 +1275,8 @@ $('filmList').addEventListener('change',async event=>{
   }
 });
 $('filmList').addEventListener('click',async event=>{
+  const retryDetails=event.target.closest('[data-retry-film-details]');
+  if(retryDetails){filmDetailsCache.clear();window.filmRenderDirty=true;renderFilms();return;}
   const card=event.target.closest('[data-film-card]');if(!card)return;
   const add=event.target.closest('[data-add-poster]'),search=event.target.closest('[data-search-tmdb]'),apply=event.target.closest('[data-apply-tmdb]'),save=event.target.closest('[data-save-film]');
   if(add){card.querySelector('[data-poster-upload]').click();return;}
