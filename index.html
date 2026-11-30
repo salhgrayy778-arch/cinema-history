@@ -1033,7 +1033,7 @@ window.revealFilmRecord=async function(filmId){
   filmPageIndex=Math.floor(index/FILM_PAGE_SIZE);
   renderFilms();
   try{await ensureFilmDetails([filmId]);}catch(_){return;}
-  if(!$('page-films').classList.contains('hidden')){window.filmRenderDirty=true;renderFilms();}
+  if(!$('page-films').classList.contains('hidden')&&window.filmRenderDirty)renderFilms();
 };
 function dateShift(iso,days){
   const parts=String(iso).split('-').map(Number);
