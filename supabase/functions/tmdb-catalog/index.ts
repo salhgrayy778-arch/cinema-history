@@ -267,7 +267,7 @@ Deno.serve(async (req: Request) => {
         .in("tmdb_match_status", ["needs_review", "not_found"])
         .lt("tmdb_retry_count", 1)
         .order("id", { ascending: true })
-        .limit(Math.min(Math.max(Number(body.batch_size) || 5, 1), 10));
+        .limit(Math.min(Math.max(Number(body.batch_size) || 10, 1), 100));
       if (filmsError) throw filmsError;
       let matched = 0, needsReview = 0, notFound = 0, failed = 0;
       for (const film of (films || [])) {
