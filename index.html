@@ -416,7 +416,7 @@ let filmDetailsPending=new Map();
 let filmDetailsGeneration=0;
 let filmDetailsViewKey='';
 window.filmRenderDirty=true;
-const FILM_PAGE_SIZE=24;
+const FILM_PAGE_SIZE=16;
 let filmSearchIndex=new Map();
 let filmMentionsIndex=new Map();
 let chapterFilmCounts=new Map();
@@ -955,10 +955,14 @@ function renderFilms() {
     window.filmRenderDirty=false;
     $('filmList').innerHTML='<div class="film-loading" role="status"><span class="film-spinner" aria-hidden="true"></span><strong>در حال آماده‌سازی فیلم‌شناسی</strong><span>جزئیات '+fa(missingDetails.length)+' اثر از صفحه جاری دریافت می‌شود؛ آرشیو کامل دوباره بارگذاری نمی‌شود.</span></div>';
     ensureFilmDetails(missingDetails.map(f=>f.id)).then(()=>{
-      window.filmRenderDirty=true;
-      if(filmDetailsViewKey===requestKey&&!$('page-films').classList.contains('hidden'))renderFilms();
+      if(filmDetailsViewKey===requestKey){
+        window.filmRenderDirty=true;
+        if(!$('page-films').classList.contains('hidden'))renderFilms();
+      }
     }).catch(error=>{
-      window.filmRenderDirty=true;
+      if(filmDetailsViewKey===requestKey){
+        window.filmRenderDirty=true;
+      }
       if(filmDetailsViewKey===requestKey&&!$('page-films').classList.contains('hidden')){
         window.filmRenderDirty=false;
         $('filmList').innerHTML='<div class="film-loading film-loading-error" role="alert"><strong>دریافت جزئیات این صفحه کامل نشد.</strong><span>اتصال را بررسی کن و دوباره تلاش کن.</span><button class="btn small primary" type="button" data-retry-film-details>تلاش دوباره</button></div>';
@@ -1293,7 +1297,7 @@ $('filmList').addEventListener('change',async event=>{
 });
 $('filmList').addEventListener('click',async event=>{
   const retryDetails=event.target.closest('[data-retry-film-details]');
-  if(retryDetails){filmDetailsCache.clear();window.filmRenderDirty=true;renderFilms();return;}
+  if(retryDetails){window.filmRenderDirty=true;renderFilms();return;}
   const card=event.target.closest('[data-film-card]');if(!card)return;
   const add=event.target.closest('[data-add-poster]'),search=event.target.closest('[data-search-tmdb]'),apply=event.target.closest('[data-apply-tmdb]'),save=event.target.closest('[data-save-film]');
   if(add){card.querySelector('[data-poster-upload]').click();return;}
