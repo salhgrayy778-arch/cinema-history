@@ -1,4 +1,4 @@
-const cacheName = 'cinema-history-shell-v2';
+const cacheName = 'cinema-history-shell-v3';
 const root = new URL(self.registration.scope);
 const offlinePage = new URL('offline.html', root).href;
 const shellAssets = [
