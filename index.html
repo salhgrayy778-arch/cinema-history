@@ -420,7 +420,7 @@ let filmDetailsPending=new Map();
 let filmDetailsGeneration=0;
 let filmDetailsViewKey='';
 window.filmRenderDirty=true;
-const FILM_PAGE_SIZE=16;
+const FILM_PAGE_SIZE=12;
 let filmSearchIndex=new Map();
 let filmMentionsIndex=new Map();
 let chapterFilmCounts=new Map();
@@ -952,12 +952,10 @@ function renderFilms() {
   const autoStatus=$('tmdbAutoStatus');
   if(autoStatus)autoStatus.textContent=tmdbQueueRemaining>0?'بررسی خودکار در پس‌زمینه فعال است':'بررسی خودکار تکمیل شد';
   $('filmCount').textContent=`${fa(arr.length)} عنوان در این فیلتر · ${fa(state.films.length)} عنوان کتاب · ${fa(watched)} تماشا‌شده · ${fa(needsReview)} نیازمند تطبیق`;
+  const requestKey=pageFilms.map(f=>f.id).join(',');
   const missingDetails=pageFilms.filter(f=>!filmDetailsCache.has(Number(f.id)));
   if(missingDetails.length){
-    const requestKey=pageFilms.map(f=>f.id).join(',');
     filmDetailsViewKey=requestKey;
-    window.filmRenderDirty=false;
-    $('filmList').innerHTML='<div class="film-loading" role="status"><span class="film-spinner" aria-hidden="true"></span><strong>در حال آماده‌سازی فیلم‌شناسی</strong><span>جزئیات '+fa(missingDetails.length)+' اثر از صفحه جاری دریافت می‌شود؛ آرشیو کامل دوباره بارگذاری نمی‌شود.</span></div>';
     ensureFilmDetails(missingDetails.map(f=>f.id)).then(()=>{
       if(filmDetailsViewKey===requestKey){
         window.filmRenderDirty=true;
@@ -966,16 +964,16 @@ function renderFilms() {
     }).catch(error=>{
       if(filmDetailsViewKey===requestKey){
         window.filmRenderDirty=true;
-      }
-      if(filmDetailsViewKey===requestKey&&!$('page-films').classList.contains('hidden')){
-        window.filmRenderDirty=false;
-        $('filmList').innerHTML='<div class="film-loading film-loading-error" role="alert"><strong>دریافت جزئیات این صفحه کامل نشد.</strong><span>اتصال را بررسی کن و دوباره تلاش کن.</span><button class="btn small primary" type="button" data-retry-film-details>تلاش دوباره</button></div>';
+        if(!$('page-films').classList.contains('hidden')){
+          const warning=document.createElement('div');
+          warning.className='film-loading film-loading-error';
+          warning.innerHTML='<strong>اطلاعات تکمیلی این صفحه دریافت نشد.</strong><span>فهرست اصلی در دسترس است؛ برای دریافت دوباره جزئیات تلاش کن.</span><button class="btn small primary" type="button" data-retry-film-details>تلاش دوباره</button>';
+          $('filmList').prepend(warning);
+        }
       }
       console.warn('Film detail page could not be loaded',error);
     });
-    return;
-  }
-  filmDetailsViewKey=pageFilms.map(f=>f.id).join(',');
+  } else filmDetailsViewKey=requestKey;
   $('filmList').innerHTML=arr.length?pageFilms.map(base=>{const f={...base,...(filmDetailsCache.get(Number(base.id))||{})};
     const record=records.get(Number(f.id));
     const mentions=mentionsByFilm.get(Number(f.id))||[];
@@ -1202,7 +1200,19 @@ $('chapterStatusFilter').addEventListener('change',renderChapters);
 $('chapterList').addEventListener('click',event=>{
   const chapterFilms=event.target.closest('[data-open-chapter-films]');
   if(!chapterFilms)return;
-  renderFilms();$('filmSearch').value='';$('filmFilter').value='all';$('filmChapterFilter').value=chapterFilms.dataset.openChapterFilms;filmPageIndex=0;
+  $('filmSearch').value='';$('filmFilter').value='all';
+  const chapterId=String(chapterFilms.dataset.openChapterFilms);
+  const chapter=state.chapters.find(item=>String(item.id)===chapterId);
+  const chapterSelect=$('filmChapterFilter');
+  if(chapter&&!Array.from(chapterSelect.options).some(option=>option.value===chapterId)){
+    const option=document.createElement('option');
+    option.value=chapterId;
+    option.textContent='فصل '+fa(chapter.chapter_number)+' · '+chapter.title_fa;
+    chapterSelect.append(option);
+  }
+  chapterSelect.value=chapterId;
+  filmPageIndex=0;
+  window.filmRenderDirty=true;
   document.querySelector('#nav [data-page="films"]').click();
 });
 $('chapterList').addEventListener('click',event=>{
