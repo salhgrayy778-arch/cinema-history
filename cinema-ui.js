@@ -21,7 +21,7 @@
       if (active) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
     }
-    if (page === 'films' && typeof renderFilms === 'function') renderFilms();
+    if (page === 'films' && window.filmRenderDirty !== false && typeof renderFilms === 'function') renderFilms();
     if (focus) {
       const heading = destination.querySelector('h2');
       heading.tabIndex = -1;
@@ -105,8 +105,8 @@
     }
     for (const film of state.films) {
       add('films', 'film-card', film.title_fa || film.title_original, 'فیلم', film.id,
-        [film.title_original, film.tmdb_title, film.tmdb_original_title, film.director, film.tmdb_director, film.tmdb_created_by, film.country, film.release_year, film.tmdb_overview,
-          ...(film.tmdb_genres || []).map(item => item.name), ...(film.tmdb_cast || []).map(item => item.name)]);
+        [film.title_original, film.tmdb_title, film.tmdb_original_title, film.director, film.tmdb_director, film.tmdb_created_by, film.country, film.release_year,
+          ...(film.tmdb_genres || []).map(item => item.name), ...(film.tmdb_networks || []).map(item => item.name)]);
     }
     for (const note of state.notes) {
       add('notes', 'search-note', note.title, 'یادداشت', note.id, [note.content, note.category, ...(note.tags || [])]);
