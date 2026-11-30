@@ -47,21 +47,23 @@
     return String(value ?? '').normalize('NFKC').toLocaleLowerCase('fa')
       .replace(/[يى]/gu, 'ی').replace(/ك/gu, 'ک')
       .replace(/[\u064b-\u065f\u0670]/gu, '').replace(/[\u200c\u200d]/gu, ' ')
+      .replace(/پراید/gu, 'پرایت').replace(/[’'"]/gu, ' ')
+      .replace(/[،,؛;:!?؟.()\[\]{}]/gu, ' ')
       .replace(/[۰-۹٠-٩]/gu, digit => String(digit.charCodeAt(0) & 15))
       .replace(/\s+/gu, ' ').trim();
   }
-
   function openRecord(page, selector, id) {
     const view = {
       chapters: ['chapterSearch', 'chapterStatusFilter', renderChapters],
-      films: ['filmSearch', 'filmFilter', renderFilms],
+      films: ['filmSearch', 'filmFilter', renderFilms, 'filmChapterFilter'],
       notes: ['noteSearch', null, renderNotes],
       glossary: ['glossarySearch', null, renderTerms],
     };
-    const [input, filter, render] = view[page];
-    if ($(input).value || (filter && $(filter).value !== 'all')) {
+    const [input, filter, render, extraFilter] = view[page];
+    if ($(input).value || (filter && $(filter).value !== 'all') || (extraFilter && $(extraFilter).value !== 'all')) {
       $(input).value = '';
       if (filter) $(filter).value = 'all';
+      if (extraFilter) $(extraFilter).value = 'all';
       render();
     }
     search.close();
@@ -79,6 +81,45 @@
     record.scrollIntoView({ block: 'start' });
   }
 
+  let cachedIndex = null;
+  let cachedRefs = null;
+  let cachedUserId = null;
+  function getSearchIndex() {
+    const refs = [state.chapters, state.chapterSections, state.films, state.notes, state.terms];
+    if (cachedIndex && cachedUserId === state.user?.id && cachedRefs.every((ref, index) => ref === refs[index])) return cachedIndex;
+    const items = [];
+    const add = (page, kind, label, category, id, extra = []) => {
+      const searchable = normalize([label, ...extra].filter(Boolean).join(' '));
+      const selector = '[data-' + kind + '="' + CSS.escape(String(id)) + '"]';
+      items.push({ page, id, label, category, selector, searchable });
+    };
+    for (const chapter of state.chapters) {
+      add('chapters', 'search-chapter', chapter.title_fa, 'فصل کتاب', chapter.id,
+        [chapter.chapter_number, chapter.title_original, chapter.start_page_printed, chapter.historical_period]);
+    }
+    const chaptersById = new Map(state.chapters.map(chapter => [Number(chapter.id), chapter]));
+    for (const section of state.chapterSections) {
+      const chapter = chaptersById.get(Number(section.chapter_id));
+      add('chapters', 'search-section', section.title_fa, 'بخش کتاب', section.id,
+        [chapter?.title_fa, section.title_original, section.start_page_printed, section.end_page_printed]);
+    }
+    for (const film of state.films) {
+      add('films', 'film-card', film.title_fa || film.title_original, 'فیلم', film.id,
+        [film.title_original, film.tmdb_title, film.tmdb_original_title, film.director, film.tmdb_director, film.tmdb_created_by, film.country, film.release_year, film.tmdb_overview,
+          ...(film.tmdb_genres || []).map(item => item.name), ...(film.tmdb_cast || []).map(item => item.name)]);
+    }
+    for (const note of state.notes) {
+      add('notes', 'search-note', note.title, 'یادداشت', note.id, [note.content, note.category, ...(note.tags || [])]);
+    }
+    for (const term of state.terms) {
+      add('glossary', 'search-term', [term.term, term.term_fa].filter(Boolean).join(' · '), 'واژه‌نامه', term.id, [term.definition]);
+    }
+    cachedIndex = items;
+    cachedRefs = refs;
+    cachedUserId = state.user?.id || null;
+    return cachedIndex;
+  }
+
   function renderSearch() {
     results.replaceChildren();
     const needle = normalize(query.value);
@@ -90,35 +131,11 @@
       status.textContent = 'پس از همگام‌سازی دفتر دوباره جست‌وجو کن.';
       return;
     }
-
-    const matches = [];
-    const add = (page, kind, label, category, id, extra) => {
-      if (!normalize([label, ...extra].join(' ')).includes(needle)) return;
-      matches.push({ page, id, label, category, selector: `[data-${kind}="${CSS.escape(String(id))}"]` });
-    };
-    for (const chapter of state.chapters) {
-      add('chapters', 'search-chapter', chapter.title_fa, 'فصل کتاب', chapter.id,
-        [chapter.chapter_number, chapter.title_original, chapter.start_page_printed, chapter.historical_period]);
-    }
-    for (const section of state.chapterSections) {
-      add('chapters', 'search-section', section.title_fa, 'بخش کتاب', section.id,
-        [section.start_page_printed, section.end_page_printed]);
-    }
-    for (const film of state.films) {
-      add('films', 'film-card', film.title_fa || film.title_original, 'فیلم', film.id,
-        [film.title_original, film.director, film.tmdb_director, film.country, film.release_year]);
-    }
-    for (const note of state.notes) {
-      add('notes', 'search-note', note.title, 'یادداشت', note.id, [note.content, note.category, ...(note.tags || [])]);
-    }
-    for (const term of state.terms) {
-      add('glossary', 'search-term', [term.term, term.term_fa].filter(Boolean).join(' · '), 'واژه‌نامه', term.id, [term.definition]);
-    }
-
+    const matches = getSearchIndex().filter(item => item.searchable.includes(needle));
     const limit = 30;
     status.textContent = matches.length > limit
-      ? `نمایش ${fa(limit)} از ${fa(matches.length)} نتیجه. برای محدود کردن نتایج، عبارت دقیق‌تری بنویس.`
-      : matches.length ? `${fa(matches.length)} نتیجه` : 'نتیجه‌ای پیدا نشد.';
+      ? 'نمایش ' + fa(limit) + ' از ' + fa(matches.length) + ' نتیجه. برای محدود کردن نتایج، عبارت دقیق‌تری بنویس.'
+      : matches.length ? fa(matches.length) + ' نتیجه' : 'نتیجه‌ای پیدا نشد.';
     for (const match of matches.slice(0, limit)) {
       const button = document.createElement('button');
       const category = document.createElement('small');
@@ -132,7 +149,6 @@
       results.append(button);
     }
   }
-
   for (const id of ['desktopSearch', 'mobileSearch']) {
     $(id).addEventListener('click', () => {
       search.showModal();
