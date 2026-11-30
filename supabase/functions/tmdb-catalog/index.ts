@@ -61,73 +61,86 @@ async function tmdbFetch(path: string, apiKey: string) {
 }
 
 async function searchMovie(query: string, year: number | null, apiKey: string, language = "en-US") {
-  const params = new URLSearchParams({
-    query,
-    include_adult: "false",
-    language,
-    page: "1",
-  });
+  const params = new URLSearchParams({ query, include_adult: "false", language, page: "1" });
   if (year) params.set("year", String(year));
   const result = await tmdbFetch(`/search/movie?${params.toString()}`, apiKey);
   return Array.isArray(result.results) ? result.results : [];
 }
 
-function candidateSummary(movie: any) {
+async function searchTv(query: string, year: number | null, apiKey: string, language = "en-US") {
+  const params = new URLSearchParams({ query, include_adult: "false", language, page: "1" });
+  if (year) params.set("first_air_date_year", String(year));
+  const result = await tmdbFetch(`/search/tv?${params.toString()}`, apiKey);
+  return Array.isArray(result.results) ? result.results : [];
+}
+
+function candidateSummary(item: any, mediaType = item.media_type || "movie") {
+  const isTv = mediaType === "tv";
   return {
-    id: movie.id,
-    title: movie.title || "",
-    original_title: movie.original_title || "",
-    release_date: movie.release_date || null,
-    poster_path: movie.poster_path || null,
-    vote_average: movie.vote_average ?? null,
-    vote_count: movie.vote_count ?? null,
-    overview: movie.overview || "",
-    original_language: movie.original_language || null,
+    id: item.id,
+    media_type: isTv ? "tv" : "movie",
+    title: item.title || item.name || "",
+    original_title: item.original_title || item.original_name || "",
+    release_date: item.release_date || item.first_air_date || null,
+    poster_path: item.poster_path || null,
+    vote_average: item.vote_average ?? null,
+    vote_count: item.vote_count ?? null,
+    overview: item.overview || "",
+    original_language: item.original_language || null,
   };
 }
 
-async function getDetails(tmdbId: number, apiKey: string) {
-  return await tmdbFetch(
-    `/movie/${tmdbId}?language=en-US&append_to_response=credits,external_ids`,
-    apiKey,
-  );
+async function getDetails(tmdbId: number, mediaType: string, apiKey: string) {
+  const namespace = mediaType === "tv" ? "tv" : "movie";
+  return await tmdbFetch(`/${namespace}/${tmdbId}?language=en-US&append_to_response=credits,external_ids`, apiKey);
 }
 
-function metadataFrom(details: any) {
+function metadataFrom(details: any, mediaType: string) {
+  const isTv = mediaType === "tv";
   const crew = Array.isArray(details.credits?.crew) ? details.credits.crew : [];
   const directors = crew.filter((person: any) => person.job === "Director").map((p: any) => p.name);
+  const creators = (Array.isArray(details.created_by) ? details.created_by : [])
+    .map((person: any) => person.name).filter(Boolean);
   const cast = (Array.isArray(details.credits?.cast) ? details.credits.cast : [])
-    .slice(0, 10).map((p: any) => ({
-      name: p.name,
-      character: p.character || "",
-      profile_path: p.profile_path || null,
-    }));
-  const countries = (details.production_countries || []).map((c: any) => ({
-    iso_3166_1: c.iso_3166_1,
-    name: c.name,
-  }));
+    .slice(0, 10).map((p: any) => ({ name: p.name, character: p.character || "", profile_path: p.profile_path || null }));
+  const countries = (details.production_countries || []).map((c: any) => ({ iso_3166_1: c.iso_3166_1, name: c.name }));
   const genres = (details.genres || []).map((g: any) => ({ id: g.id, name: g.name }));
-  const releaseDate = details.release_date || null;
+  const networks = isTv ? (details.networks || []).map((n: any) => ({
+    id: n.id, name: n.name, logo_path: n.logo_path || null, origin_country: n.origin_country || null,
+  })) : [];
+  const releaseDate = isTv ? (details.first_air_date || null) : (details.release_date || null);
+  const episodeRuntime = isTv && Array.isArray(details.episode_run_time)
+    ? (details.episode_run_time.find((value: any) => Number(value) > 0) || null)
+    : null;
   return {
     tmdb_id: details.id,
-    tmdb_title: details.title || null,
-    tmdb_original_title: details.original_title || null,
+    tmdb_media_type: isTv ? "tv" : "movie",
+    tmdb_title: details.title || details.name || null,
+    tmdb_original_title: details.original_title || details.original_name || null,
     tmdb_release_date: releaseDate,
+    tmdb_first_air_date: isTv ? (details.first_air_date || null) : null,
+    tmdb_last_air_date: isTv ? (details.last_air_date || null) : null,
+    tmdb_season_count: isTv ? (details.number_of_seasons ?? null) : null,
+    tmdb_episode_count: isTv ? (details.number_of_episodes ?? null) : null,
+    tmdb_episode_runtime_minutes: episodeRuntime,
+    tmdb_created_by: isTv ? (creators.join("، ") || null) : null,
+    tmdb_networks: networks,
+    tmdb_tv_status: isTv ? (details.status || null) : null,
     tmdb_poster_path: details.poster_path || null,
     tmdb_backdrop_path: details.backdrop_path || null,
     tmdb_overview: details.overview || null,
     tmdb_tagline: details.tagline || null,
-    tmdb_runtime_minutes: details.runtime || null,
+    tmdb_runtime_minutes: isTv ? null : (details.runtime || null),
     tmdb_vote_average: details.vote_average ?? null,
     tmdb_vote_count: details.vote_count ?? null,
-    tmdb_director: directors.join("، ") || null,
+    tmdb_director: isTv ? null : (directors.join("، ") || null),
     tmdb_genres: genres,
     tmdb_original_language: details.original_language || null,
     tmdb_production_countries: countries,
     tmdb_cast: cast,
     tmdb_imdb_id: details.external_ids?.imdb_id || null,
     tmdb_homepage: details.homepage || null,
-    tmdb_url: `https://www.themoviedb.org/movie/${details.id}`,
+    tmdb_url: `https://www.themoviedb.org/${isTv ? "tv" : "movie"}/${details.id}`,
     tmdb_match_status: "matched",
     tmdb_candidates: [],
     tmdb_last_error: null,
@@ -135,18 +148,19 @@ function metadataFrom(details: any) {
   };
 }
 
-async function saveDetails(db: any, filmId: number, tmdbId: number, apiKey: string, confidence: number | null) {
-  const details = await getDetails(tmdbId, apiKey);
-  const row = { ...metadataFrom(details), tmdb_match_confidence: confidence };
+async function saveDetails(db: any, filmId: number, tmdbId: number, mediaType: string, apiKey: string, confidence: number | null) {
+  if (mediaType !== "movie" && mediaType !== "tv") throw new Error("media_type must be movie or tv.");
+  const details = await getDetails(tmdbId, mediaType, apiKey);
+  const row = { ...metadataFrom(details, mediaType), tmdb_match_confidence: confidence };
   const { data, error } = await db.from("films").update(row).eq("id", filmId)
-    .select("id,title_original,title_fa,tmdb_id,tmdb_title,tmdb_release_date,tmdb_poster_path,tmdb_director,tmdb_vote_average,tmdb_url,tmdb_match_status").single();
+    .select("id,title_original,title_fa,tmdb_id,tmdb_media_type,tmdb_title,tmdb_release_date,tmdb_poster_path,tmdb_director,tmdb_created_by,tmdb_season_count,tmdb_episode_count,tmdb_vote_average,tmdb_url,tmdb_match_status").single();
   if (error) throw error;
   return data;
 }
 
 async function getFilm(db: any, filmId: number) {
   const { data, error } = await db.from("films")
-    .select("id,title_original,title_fa,release_year,tmdb_match_status")
+    .select("id,title_original,title_fa,release_year,tmdb_media_type,tmdb_match_status")
     .eq("id", filmId).single();
   if (error) throw error;
   return data;
@@ -155,15 +169,22 @@ async function getFilm(db: any, filmId: number) {
 async function searchForFilm(film: any, apiKey: string) {
   const variants = titleVariants(film.title_original || film.title_fa || "");
   if (film.title_fa && !variants.includes(film.title_fa)) variants.push(film.title_fa);
-  const all = new Map<number, any>();
+  const all = new Map<string, any>();
   for (const query of variants.slice(0, 3)) {
     const language = /[\u0600-\u06FF]/.test(query) ? "fa-IR" : "en-US";
-    let results = await searchMovie(query, film.release_year || null, apiKey, language);
-    if (!results.length && film.release_year) {
-      results = await searchMovie(query, null, apiKey, language);
+    let [movies, shows] = await Promise.all([
+      searchMovie(query, film.release_year || null, apiKey, language),
+      searchTv(query, film.release_year || null, apiKey, language),
+    ]);
+    if (film.release_year) {
+      [movies, shows] = await Promise.all([
+        movies.length ? Promise.resolve(movies) : searchMovie(query, null, apiKey, language),
+        shows.length ? Promise.resolve(shows) : searchTv(query, null, apiKey, language),
+      ]);
     }
-    for (const item of results) if (item?.id) all.set(Number(item.id), item);
-    if (all.size >= 8) break;
+    for (const item of movies) if (item?.id) all.set(`movie:${item.id}`, candidateSummary(item, "movie"));
+    for (const item of shows) if (item?.id) all.set(`tv:${item.id}`, candidateSummary(item, "tv"));
+    if (all.size >= 16) break;
   }
   return [...all.values()];
 }
@@ -171,11 +192,15 @@ async function searchForFilm(film: any, apiKey: string) {
 async function searchUnscopedForFilm(film: any, apiKey: string) {
   const variants = titleVariants(film.title_original || film.title_fa || "");
   if (film.title_fa && !variants.includes(film.title_fa)) variants.push(film.title_fa);
-  const all = new Map<number, any>();
+  const all = new Map<string, any>();
   for (const query of variants.slice(0, 4)) {
-    const language = /[\\u0600-\\u06FF]/.test(query) ? "fa-IR" : "en-US";
-    const results = await searchMovie(query, null, apiKey, language);
-    for (const item of results) if (item?.id) all.set(Number(item.id), item);
+    const language = /[\u0600-\u06FF]/.test(query) ? "fa-IR" : "en-US";
+    const [movies, shows] = await Promise.all([
+      searchMovie(query, null, apiKey, language),
+      searchTv(query, null, apiKey, language),
+    ]);
+    for (const item of movies) if (item?.id) all.set(`movie:${item.id}`, candidateSummary(item, "movie"));
+    for (const item of shows) if (item?.id) all.set(`tv:${item.id}`, candidateSummary(item, "tv"));
     if (all.size >= 40) break;
   }
   return [...all.values()];
@@ -241,7 +266,7 @@ Deno.serve(async (req: Request) => {
     const action = String(body.action || "");
     const runnerHeader = req.headers.get("x-cinema-runner") || "";
     let internalRunner = false;
-    if (["enrich_batch", "retry_batch", "apply_match", "auto_exact_batch", "deep_search_batch"].includes(action) && runnerHeader) {
+    if (["enrich_batch", "retry_batch", "apply_match", "auto_exact_batch", "deep_search_batch", "search"].includes(action) && runnerHeader) {
       const { data: runnerKey, error: runnerError } = await db.rpc("get_tmdb_catalog_runner_key");
       internalRunner = !runnerError && !!runnerKey && runnerHeader === runnerKey;
     }
@@ -262,18 +287,21 @@ Deno.serve(async (req: Request) => {
       const filmId = Number(body.film_id);
       if (!Number.isInteger(filmId) || filmId <= 0) return json({ error: "film_id is required." }, 400);
       const film = await getFilm(db, filmId);
-      const results = await searchForFilm({ ...film, title_original: body.query || film.title_original }, apiKey);
-      const ranked = rankCandidates(film, results);
+      const searchFilm = { ...film, title_original: body.query || film.title_original };
+      const results = await searchForFilm(searchFilm, apiKey);
+      const ranked = rankCandidates(searchFilm, results);
       const candidates = await persistCandidates(db, filmId, ranked, results.length ? "needs_review" : "not_found", ranked[0]?.score ?? null);
       return json({ candidates });
     }
 
     if (action === "apply_match") {
       const filmId = Number(body.film_id), tmdbId = Number(body.tmdb_id);
+      const mediaType = String(body.media_type || "movie");
       if (!Number.isInteger(filmId) || filmId <= 0 || !Number.isInteger(tmdbId) || tmdbId <= 0) {
         return json({ error: "film_id and tmdb_id are required." }, 400);
       }
-      const result = await saveDetails(db, filmId, tmdbId, apiKey, null);
+      if (mediaType !== "movie" && mediaType !== "tv") return json({ error: "media_type must be movie or tv." }, 400);
+      const result = await saveDetails(db, filmId, tmdbId, mediaType, apiKey, null);
       return json({ film: result });
     }
 
@@ -297,7 +325,7 @@ Deno.serve(async (req: Request) => {
           }
           const { ranked, top, confident } = rankCandidates(film, results);
           if (confident && top) {
-            await saveDetails(db, film.id, Number(top.movie.id), apiKey, Number(top.score.toFixed(3)));
+            await saveDetails(db, film.id, Number(top.movie.id), top.movie.media_type || "movie", apiKey, Number(top.score.toFixed(3)));
             matched++;
           } else {
             await persistCandidates(db, film.id, ranked, "needs_review", top ? Number(top.score.toFixed(3)) : null);
@@ -339,19 +367,20 @@ Deno.serve(async (req: Request) => {
           const fields = [movie.title || "", movie.original_title || ""];
           return variants.some((variant) => fields.some((field) => normalise(variant) === normalise(field)));
         });
-        const unique = new Map<number, any>();
+        const unique = new Map<string, any>();
         for (const candidate of exact) {
           const id = Number(candidate.id);
-          if (Number.isInteger(id) && id > 0) unique.set(id, candidate);
+          const mediaType = candidate.media_type === "tv" ? "tv" : "movie";
+          if (Number.isInteger(id) && id > 0) unique.set(`${mediaType}:${id}`, { ...candidate, media_type: mediaType });
         }
         if (unique.size !== 1) {
           if (unique.size > 1) ambiguous++;
           else skipped++;
           continue;
         }
-        const tmdbId = [...unique.keys()][0];
+        const selected = [...unique.values()][0];
         try {
-          await saveDetails(db, film.id, tmdbId, apiKey, 1);
+          await saveDetails(db, film.id, Number(selected.id), selected.media_type, apiKey, 1);
           matched++;
         } catch (error) {
           failed++;
@@ -394,7 +423,7 @@ Deno.serve(async (req: Request) => {
           } else {
             const { ranked, top, confident } = rankCandidates(film, results);
             if (confident && top) {
-              await saveDetails(db, film.id, Number(top.movie.id), apiKey, Number(top.score.toFixed(3)));
+              await saveDetails(db, film.id, Number(top.movie.id), top.movie.media_type || "movie", apiKey, Number(top.score.toFixed(3)));
               matched++;
             } else {
               await persistCandidates(db, film.id, ranked, "needs_review", top ? Number(top.score.toFixed(3)) : null);
@@ -438,7 +467,7 @@ Deno.serve(async (req: Request) => {
           }
           const { ranked, top, confident } = rankCandidates(film, results);
           if (confident && top) {
-            await saveDetails(db, film.id, Number(top.movie.id), apiKey, Number(top.score.toFixed(3)));
+            await saveDetails(db, film.id, Number(top.movie.id), top.movie.media_type || "movie", apiKey, Number(top.score.toFixed(3)));
             matched++;
           } else {
             await persistCandidates(db, film.id, ranked, "needs_review", top ? Number(top.score.toFixed(3)) : null);
