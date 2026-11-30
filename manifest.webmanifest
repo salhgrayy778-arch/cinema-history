@@ -5,7 +5,7 @@
   "lang": "fa",
   "dir": "rtl",
   "description": "دفتر مطالعه، یادداشت و فیلم‌شناسی کتاب تاریخ سینما",
-  "start_url": "./",
+  "start_url": "./#dashboard",
   "scope": "./",
   "display": "standalone",
   "background_color": "#101b16",
