@@ -21,6 +21,7 @@
       if (active) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
     }
+    if (page === 'films' && typeof renderFilms === 'function') renderFilms();
     if (focus) {
       const heading = destination.querySelector('h2');
       heading.tabIndex = -1;
@@ -50,7 +51,7 @@
       .replace(/\s+/gu, ' ').trim();
   }
 
-  function openRecord(page, selector) {
+  function openRecord(page, selector, id) {
     const view = {
       chapters: ['chapterSearch', 'chapterStatusFilter', renderChapters],
       films: ['filmSearch', 'filmFilter', renderFilms],
@@ -65,6 +66,7 @@
     }
     search.close();
     navigate(page);
+    if (page === 'films' && id && typeof window.revealFilmRecord === 'function') window.revealFilmRecord(id);
     const record = app.querySelector(selector);
     if (!record) return;
     let parent = record.parentElement;
@@ -92,7 +94,7 @@
     const matches = [];
     const add = (page, kind, label, category, id, extra) => {
       if (!normalize([label, ...extra].join(' ')).includes(needle)) return;
-      matches.push({ page, label, category, selector: `[data-${kind}="${CSS.escape(String(id))}"]` });
+      matches.push({ page, id, label, category, selector: `[data-${kind}="${CSS.escape(String(id))}"]` });
     };
     for (const chapter of state.chapters) {
       add('chapters', 'search-chapter', chapter.title_fa, 'فصل کتاب', chapter.id,
@@ -125,7 +127,7 @@
       category.textContent = match.category;
       button.append(match.label, category);
       button.addEventListener('click', () => {
-        if (state.user && app.dataset.loadedUser === state.user.id) openRecord(match.page, match.selector);
+        if (state.user && app.dataset.loadedUser === state.user.id) openRecord(match.page, match.selector, match.id);
       });
       results.append(button);
     }
