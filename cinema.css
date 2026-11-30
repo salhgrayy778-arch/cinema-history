@@ -292,3 +292,9 @@ html[data-theme="dark"] :is(.dashboard-links .btn.primary, .auth-card .btn.prima
 .film-loading-error strong { color: var(--red); }
 @keyframes cinema-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .film-spinner { animation: none; } }
+
+/* Let the browser defer layout work for film cards outside the viewport. */
+.film-record {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}
