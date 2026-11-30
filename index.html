@@ -333,10 +333,10 @@ html[data-theme="navy"] body{background:radial-gradient(ellipse at 12% 8%,rgba(2
     <section id="page-films" class="page hidden">
       <div class="page-head film-page-head">
         <div><h2>فیلم‌شناسی کتاب</h2><p>آثار نام‌برده‌شده در کتاب، با اطلاعات تکمیلی TMDB و ارجاعات دقیق</p><span id="filmCount" class="muted">در حال بارگذاری…</span></div>
-        <div class="film-filters"><input id="filmSearch" class="search" type="search" placeholder="عنوان، کارگردان، کشور یا جنبش"><select id="filmFilter"><option value="all">همه فیلم‌ها</option><option value="to_watch">برای تماشا</option><option value="watched">تماشا شده</option><option value="rewatch">بازبینی</option><option value="needs_review">نیازمند تطبیق TMDB</option><option value="not_found">بدون نتیجه TMDB</option><option value="error">خطای دریافت</option></select></div>
+        <div class="film-filters"><input id="filmSearch" class="search" type="search" placeholder="عنوان، کارگردان، کشور یا جنبش"><select id="filmFilter"><option value="all">همه آثار</option><option value="movie">فقط فیلم‌ها</option><option value="tv">فقط سریال‌ها</option><option value="to_watch">برای تماشا</option><option value="watched">تماشا شده</option><option value="rewatch">بازبینی</option><option value="needs_review">نیازمند تطبیق TMDB</option><option value="not_found">بدون نتیجه TMDB</option><option value="error">خطای دریافت</option></select></div>
       </div>
-      <div class="film-toolbar panel"><div><strong>آرشیو فیلم‌های کتاب</strong><p id="tmdbProgress" class="muted">پس از ورود، بررسی و تکمیل اطلاعات TMDB به‌صورت خودکار ادامه پیدا می‌کند.</p></div><span id="tmdbAutoStatus" class="btn primary" role="status" aria-live="polite">بررسی خودکار TMDB</span></div>
-      <div class="notice extraction-note"><strong>قاعده ثبت اطلاعات</strong> ارجاع کتاب و عنوان ثبت‌شده در منبع دست‌نخورده می‌ماند. اطلاعات پوستر، کارگردان، تاریخ اکران، بازیگران و امتیاز از TMDB جداگانه نگهداری می‌شوند. تطبیق‌های مبهم فقط پس از انتخاب تو تأیید خواهند شد.</div>
+      <div class="film-toolbar panel"><div><strong>آرشیو آثار کتاب</strong><p id="tmdbProgress" class="muted">پس از ورود، بررسی و تکمیل اطلاعات TMDB به‌صورت خودکار ادامه پیدا می‌کند.</p></div><span id="tmdbAutoStatus" class="btn primary" role="status" aria-live="polite">بررسی خودکار TMDB</span></div>
+      <div class="notice extraction-note"><strong>قاعده ثبت اطلاعات</strong> ارجاع کتاب و عنوان ثبت‌شده در منبع دست‌نخورده می‌ماند. اطلاعات فیلم و سریال، پوستر، کارگردان یا سازندگان، تاریخ انتشار، بازیگران و امتیاز از TMDB جداگانه نگهداری می‌شوند. تطبیق‌های مبهم فقط پس از انتخاب تو تأیید خواهند شد.</div>
       <div id="filmList" class="film-grid"><div class="empty">در حال دریافت فهرست فیلم‌ها…</div></div>
       <div class="tmdb-credit"><img src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue.svg" alt="TMDB" loading="lazy"><div><strong>اطلاعات تکمیلی از TMDB</strong><p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p><a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database</a> · <a href="https://www.themoviedb.org/about/logos-attribution" target="_blank" rel="noopener">راهنمای نشان و انتساب TMDB</a></div></div>
     </section>
@@ -812,9 +812,9 @@ function renderFilms() {
   const records=new Map(state.filmRecords.map(r=>[Number(r.film_id),r]));
   const arr=state.films.filter(f=>{
     const record=records.get(Number(f.id));
-    const hay=`${f.title_original} ${f.title_fa||''} ${f.director||''} ${f.tmdb_director||''} ${f.country||''} ${f.tmdb_overview||''} ${(f.tmdb_genres||[]).map(g=>g.name).join(' ')}`.toLocaleLowerCase('fa');
+    const hay=`${f.title_original} ${f.title_fa||''} ${f.director||''} ${f.tmdb_director||''} ${f.tmdb_created_by||''} ${f.country||''} ${f.tmdb_overview||''} ${(f.tmdb_genres||[]).map(g=>g.name).join(' ')} ${(f.tmdb_networks||[]).map(n=>n.name).join(' ')}`.toLocaleLowerCase('fa');
     const textMatch=hay.includes(q);
-    const watchMatch=filter==='all'||(filter==='needs_review'&&f.tmdb_match_status==='needs_review')||(filter==='not_found'&&f.tmdb_match_status==='not_found')||(filter==='error'&&f.tmdb_match_status==='error')||(['to_watch','watched','rewatch'].includes(filter)&&(record?.watch_status||'to_watch')===filter);
+    const watchMatch=filter==='all'||(filter==='movie'&&(f.tmdb_media_type||'movie')==='movie')||(filter==='tv'&&f.tmdb_media_type==='tv')||(filter==='needs_review'&&f.tmdb_match_status==='needs_review')||(filter==='not_found'&&f.tmdb_match_status==='not_found')||(filter==='error'&&f.tmdb_match_status==='error')||(['to_watch','watched','rewatch'].includes(filter)&&(record?.watch_status||'to_watch')===filter);
     return textMatch&&watchMatch;
   });
   const watched=state.filmRecords.filter(r=>r.watch_status==='watched').length;
@@ -837,25 +837,30 @@ function renderFilms() {
     const yearBook=f.release_year?fa(f.release_year):'';
     const yearTmdb=f.tmdb_release_date?fa(String(f.tmdb_release_date).slice(0,4)):'';
     const yearLine=yearBook&&yearTmdb&&String(f.release_year)!==String(f.tmdb_release_date).slice(0,4)?`سال در کتاب: ${yearBook} · TMDB: ${yearTmdb}`:yearBook||yearTmdb||'سال ساخت هنوز مشخص نشده';
-    const director=f.director||f.tmdb_director||'کارگردان هنوز تکمیل نشده';
+    const isTv=f.tmdb_media_type==='tv';
+    const peopleLabel=isTv?'سازندگان':'کارگردان';
+    const people=isTv?(f.tmdb_created_by||'سازندگان هنوز تکمیل نشده'):(f.director||f.tmdb_director||'کارگردان هنوز تکمیل نشده');
     const countries=(f.tmdb_production_countries||[]).map(c=>c.name).filter(Boolean).join('، ');
     const country=f.country||countries;
     const cast=(f.tmdb_cast||[]).slice(0,5).map(p=>p.name).filter(Boolean).join('، ');
     const releaseDate=f.tmdb_release_date||'';
     const genres=(f.tmdb_genres||[]).map(g=>g.name).filter(Boolean);
+    const runtime=isTv?f.tmdb_episode_runtime_minutes:f.tmdb_runtime_minutes;
+    const networks=(f.tmdb_networks||[]).map(n=>n.name).filter(Boolean).join('، ');
+    const tvStatus=f.tmdb_tv_status||'';
     const candidates=Array.isArray(f.tmdb_candidates)?f.tmdb_candidates:[];
     const posterHtml=poster?`<img src="${esc(poster)}" alt="پوستر ${esc(f.title_fa||f.title_original)}" loading="lazy">`:`<div class="poster-empty"><span>▧</span><strong>پوستر ثبت نشده</strong><small>در صورت نبود پوستر TMDB، دستی اضافه کن</small></div>`;
-    const reviewHtml=f.tmdb_match_status==='needs_review'&&candidates.length?`<div class="tmdb-review"><strong class="item-meta">چند نتیجه احتمالی در TMDB پیدا شد؛ مورد درست را انتخاب کن.</strong><select data-tmdb-choice>${candidates.map(c=>`<option value="${c.id}">${esc(c.title)}${c.release_date?' · '+esc(c.release_date.slice(0,4)):''}${c.vote_average?' · ★ '+Number(c.vote_average).toFixed(1):''}</option>`).join('')}</select><button class="btn small primary" type="button" data-apply-tmdb>تأیید این فیلم</button></div>`: '';
+    const reviewHtml=f.tmdb_match_status==='needs_review'&&candidates.length?`<div class="tmdb-review"><strong class="item-meta">چند نتیجه احتمالی در TMDB پیدا شد؛ مورد درست را انتخاب کن.</strong><select data-tmdb-choice>${candidates.map(c=>`<option value="${c.media_type||'movie'}:${c.id}">${c.media_type==='tv'?'سریال':'فیلم'} · ${esc(c.title)}${c.release_date?' · '+esc(c.release_date.slice(0,4)):''}${c.vote_average?' · ★ '+Number(c.vote_average).toFixed(1):''}</option>`).join('')}</select><button class="btn small primary" type="button" data-apply-tmdb>تأیید این نتیجه</button></div>`: '';
     const statusClass=f.tmdb_match_status==='matched'?'done':'pending';
     const watchedText=record?.watch_status==='watched'&&record.watched_on?`تاریخ تماشا خودکار ثبت شد: ${esc(record.watched_on)}`:record?.watch_status==='rewatch'?'برای بازبینی مجدد':'هنوز تماشا نشده';
     return `<article class="film-record" data-film-card="${f.id}">
       <div><div class="film-poster">${posterHtml}</div><div class="poster-actions"><input type="file" accept="image/jpeg,image/png,image/webp" data-poster-upload hidden><button class="btn small" type="button" data-add-poster>افزودن پوستر</button></div></div>
       <div class="film-main">
         <div class="film-heading"><div><div class="film-title">${esc(f.title_fa||f.title_original)}</div><span class="film-original">${esc(f.title_original)}</span></div>${f.tmdb_vote_average!==null&&f.tmdb_vote_average!==undefined?`<span class="film-rating">★ ${Number(f.tmdb_vote_average).toFixed(1)} <small>· ${fa(f.tmdb_vote_count||0)}</small></span>`:''}</div>
-        <div class="film-metadata"><span>${yearLine}</span>${releaseDate?`<span>تاریخ اکران TMDB: ${esc(releaseDate)}</span>`:''}<span>کارگردان: ${esc(director)}</span>${country?`<span>کشور: ${esc(country)}</span>`:''}${f.tmdb_runtime_minutes?`<span>مدت: ${fa(f.tmdb_runtime_minutes)} دقیقه</span>`:''}${cast?`<span>بازیگران: ${esc(cast)}</span>`:''}</div>
+        <div class="film-metadata"><span>${yearLine}</span>${releaseDate?`<span>${isTv?'شروع پخش TMDB':'تاریخ اکران TMDB'}: ${esc(releaseDate)}</span>`:''}${isTv&&f.tmdb_last_air_date?`<span>آخرین پخش: ${esc(f.tmdb_last_air_date)}</span>`:''}<span>${peopleLabel}: ${esc(people)}</span>${country?`<span>کشور: ${esc(country)}</span>`:''}${runtime?`<span>${isTv?'مدت هر قسمت':'مدت'}: ${fa(runtime)} دقیقه</span>`:''}${isTv&&f.tmdb_season_count!==null&&f.tmdb_season_count!==undefined?`<span>فصل‌ها: ${fa(f.tmdb_season_count)}</span>`:''}${isTv&&f.tmdb_episode_count!==null&&f.tmdb_episode_count!==undefined?`<span>قسمت‌ها: ${fa(f.tmdb_episode_count)}</span>`:''}${isTv&&tvStatus?`<span>وضعیت پخش: ${esc(tvStatus)}</span>`:''}${isTv&&networks?`<span>شبکه: ${esc(networks)}</span>`:''}${cast?`<span>بازیگران: ${esc(cast)}</span>`:''}</div>
         ${genres.length?`<div class="film-genres">${genres.map(g=>`<span class="film-genre">${esc(g)}</span>`).join('')}</div>`:''}
         ${f.tmdb_overview?`<p class="film-overview">${esc(f.tmdb_overview)}</p>`:''}
-        <div class="film-badges"><span class="pill ${f.source_status==='verified'?'done':'pending'}">${f.source_status==='verified'?'ارجاع کتاب تأییدشده':'ارجاع کتاب نیازمند بازبینی'}</span><span class="pill ${statusClass}">${tmdbStatusLabel(f.tmdb_match_status)}</span></div>
+        <div class="film-badges"><span class="pill">${isTv?'سریال':'فیلم'}</span><span class="pill ${f.source_status==='verified'?'done':'pending'}">${f.source_status==='verified'?'ارجاع کتاب تأییدشده':'ارجاع کتاب نیازمند بازبینی'}</span><span class="pill ${statusClass}">${tmdbStatusLabel(f.tmdb_match_status)}</span></div>
         <div class="film-book-refs"><strong>جایگاه در کتاب:</strong> ${refs||'ارجاع صفحه‌ای در دست بررسی است.'}</div>
         ${reviewHtml}
         <div class="film-actions"><button class="btn small" type="button" data-search-tmdb>جست‌وجو / اصلاح در TMDB</button>${f.tmdb_url?`<a class="btn small" href="${esc(f.tmdb_url)}" target="_blank" rel="noopener">صفحه TMDB</a>`:''}${f.tmdb_imdb_id?`<a class="btn small" href="https://www.imdb.com/title/${esc(f.tmdb_imdb_id)}/" target="_blank" rel="noopener">IMDb</a>`:''}</div>
@@ -1108,7 +1113,7 @@ $('filmList').addEventListener('click',async event=>{
   const add=event.target.closest('[data-add-poster]'),search=event.target.closest('[data-search-tmdb]'),apply=event.target.closest('[data-apply-tmdb]'),save=event.target.closest('[data-save-film]');
   if(add){card.querySelector('[data-poster-upload]').click();return;}
   if(search){search.disabled=true;try{const result=await callTmdb({action:'search',film_id:Number(card.dataset.filmCard)});await loadAll();toast((result.candidates||[]).length?'نتایج TMDB آماده انتخاب است.':'در TMDB نتیجه‌ای پیدا نشد؛ می‌توانی پوستر را دستی اضافه کنی.');}catch(error){toast('جست‌وجوی TMDB ناموفق بود: '+error.message);}finally{search.disabled=false;}return;}
-  if(apply){const choice=card.querySelector('[data-tmdb-choice]');if(!choice?.value)return;apply.disabled=true;try{await callTmdb({action:'apply_match',film_id:Number(card.dataset.filmCard),tmdb_id:Number(choice.value)});await loadAll();toast('اطلاعات فیلم از TMDB دریافت شد.');}catch(error){toast('تطبیق فیلم انجام نشد: '+error.message);}finally{apply.disabled=false;}return;}
+  if(apply){const choice=card.querySelector('[data-tmdb-choice]');if(!choice?.value)return;const [mediaType,tmdbId]=choice.value.split(':');apply.disabled=true;try{await callTmdb({action:'apply_match',film_id:Number(card.dataset.filmCard),tmdb_id:Number(tmdbId),media_type:mediaType||'movie'});await loadAll();toast('اطلاعات اثر از TMDB دریافت شد.');}catch(error){toast('تطبیق اثر انجام نشد: '+error.message);}finally{apply.disabled=false;}return;}
   if(save){save.disabled=true;try{await saveFilmRecord(card,true);}finally{save.disabled=false;}return;}
 });
 $('planForm').addEventListener('submit',async event=>{event.preventDefault();const row={user_id:state.user.id,plan_date:$('planDate').value,target_minutes:$('planMinutes').value?Number($('planMinutes').value):null,reflection:$('planReflection').value.trim(),updated_at:new Date().toISOString()};const {error}=await client.from('daily_study_plans').upsert(row,{onConflict:'user_id,plan_date'});if(error)toast(error.message);else{await loadAll();toast('برنامه روز ذخیره شد.');}});
