@@ -11,8 +11,71 @@
   "background_color": "#101b16",
   "theme_color": "#101b16",
   "icons": [
-    { "src": "assets/cinema-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "assets/cinema-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "assets/cinema-icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "assets/cinema-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/cinema-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/cinema-icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "categories": [
+    "education",
+    "books",
+    "entertainment"
+  ],
+  "shortcuts": [
+    {
+      "name": "نمای کلی مطالعه",
+      "short_name": "خانه",
+      "url": "./#dashboard",
+      "icons": [
+        {
+          "src": "assets/cinema-icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "فصل‌های کتاب",
+      "short_name": "فصل‌ها",
+      "url": "./#chapters",
+      "icons": [
+        {
+          "src": "assets/cinema-icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "فیلم‌شناسی",
+      "short_name": "فیلم‌ها",
+      "url": "./#films",
+      "icons": [
+        {
+          "src": "assets/cinema-icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }
