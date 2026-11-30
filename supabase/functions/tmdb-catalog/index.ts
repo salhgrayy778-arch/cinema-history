@@ -151,7 +151,7 @@ function metadataFrom(details: any, mediaType: string) {
 async function saveDetails(db: any, filmId: number, tmdbId: number, mediaType: string, apiKey: string, confidence: number | null) {
   if (mediaType !== "movie" && mediaType !== "tv") throw new Error("media_type must be movie or tv.");
   const details = await getDetails(tmdbId, mediaType, apiKey);
-  const row = { ...metadataFrom(details, mediaType), tmdb_match_confidence: confidence };
+  const row = { ...metadataFrom(details, mediaType), tmdb_match_confidence: safeConfidence(confidence) };
   const { data, error } = await db.from("films").update(row).eq("id", filmId)
     .select("id,title_original,title_fa,tmdb_id,tmdb_media_type,tmdb_title,tmdb_release_date,tmdb_poster_path,tmdb_director,tmdb_created_by,tmdb_season_count,tmdb_episode_count,tmdb_vote_average,tmdb_url,tmdb_match_status").single();
   if (error) throw error;
@@ -232,12 +232,17 @@ function rankCandidates(film: any, results: any[]) {
   return { ranked, top, confident };
 }
 
+function safeConfidence(value: number | null) {
+  if (value === null || value === undefined || !Number.isFinite(Number(value))) return null;
+  return Math.min(1, Math.max(0, Number(value)));
+}
+
 async function persistCandidates(db: any, filmId: number, ranked: any[], status: string, confidence: number | null, errorText: string | null = null) {
   const candidates = ranked.slice(0, 6).map((x) => candidateSummary(x.movie));
   const { error } = await db.from("films").update({
     tmdb_candidates: candidates,
     tmdb_match_status: status,
-    tmdb_match_confidence: confidence,
+    tmdb_match_confidence: safeConfidence(confidence),
     tmdb_checked_at: new Date().toISOString(),
     tmdb_last_error: errorText,
   }).eq("id", filmId);
