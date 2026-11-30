@@ -316,6 +316,7 @@ Deno.serve(async (req: Request) => {
         .select("id,title_original,title_fa,release_year,tmdb_candidates")
         .eq("tmdb_match_status", "needs_review")
         .is("tmdb_media_type", null)
+        .is("tmdb_tv_scanned_at", null)
         .order("id", { ascending: true })
         .limit(batchSize);
       if (filmsError) throw filmsError;
@@ -327,7 +328,7 @@ Deno.serve(async (req: Request) => {
           if (film.title_fa && !variants.includes(film.title_fa)) variants.push(film.title_fa);
           const tvResults = new Map<number, any>();
           for (const query of variants.slice(0, 2)) {
-            const language = /[\\u0600-\\u06FF]/.test(query) ? "fa-IR" : "en-US";
+            const language = /[\u0600-\u06FF]/.test(query) ? "fa-IR" : "en-US";
             let results = await searchTv(query, film.release_year || null, apiKey, language);
             if (!results.length && film.release_year) {
               results = await searchTv(query, null, apiKey, language);
@@ -336,6 +337,10 @@ Deno.serve(async (req: Request) => {
             if (tvResults.size >= 20) break;
           }
           if (!tvResults.size) {
+            const { error: scanError } = await db.from("films")
+              .update({ tmdb_tv_scanned_at: new Date().toISOString() })
+              .eq("id", film.id);
+            if (scanError) throw scanError;
             noTvResult++;
             continue;
           }
@@ -359,6 +364,10 @@ Deno.serve(async (req: Request) => {
             await persistCandidates(db, film.id, ranked, "needs_review", top?.score ?? null);
             updatedCandidates++;
           }
+          const { error: scanError } = await db.from("films")
+            .update({ tmdb_tv_scanned_at: new Date().toISOString() })
+            .eq("id", film.id);
+          if (scanError) throw scanError;
         } catch (error) {
           failed++;
           await db.from("films").update({
@@ -370,7 +379,8 @@ Deno.serve(async (req: Request) => {
       const { count, error: countError } = await db.from("films")
         .select("id", { count: "exact", head: true })
         .eq("tmdb_match_status", "needs_review")
-        .is("tmdb_media_type", null);
+        .is("tmdb_media_type", null)
+        .is("tmdb_tv_scanned_at", null);
       if (countError) throw countError;
       return json({
         processed: (films || []).length,
