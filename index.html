@@ -335,7 +335,7 @@ html[data-theme="navy"] body{background:radial-gradient(ellipse at 12% 8%,rgba(2
         <div><h2>فیلم‌شناسی کتاب</h2><p>آثار نام‌برده‌شده در کتاب، با اطلاعات تکمیلی TMDB و ارجاعات دقیق</p><span id="filmCount" class="muted">در حال بارگذاری…</span></div>
         <div class="film-filters"><input id="filmSearch" class="search" type="search" placeholder="عنوان فارسی یا اصلی، کارگردان، کشور…"><select id="filmChapterFilter" aria-label="فصل کتاب"><option value="all">همه فصل‌ها</option></select><select id="filmFilter"><option value="all">همه آثار</option><option value="movie">فقط فیلم‌ها</option><option value="tv">فقط سریال‌ها</option><option value="unknown">نوع نامشخص</option><option value="tv_candidates">دارای نامزد سریال</option><option value="to_watch">برای تماشا</option><option value="watched">تماشا شده</option><option value="rewatch">بازبینی</option><option value="needs_review">نیازمند تطبیق TMDB</option><option value="not_found">بدون نتیجه TMDB</option><option value="error">خطای دریافت</option></select></div>
       </div>
-      <div class="film-toolbar panel"><div><strong>آرشیو آثار کتاب</strong><p id="tmdbProgress" class="muted">پس از ورود، بررسی و تکمیل اطلاعات TMDB به‌صورت خودکار ادامه پیدا می‌کند.</p></div><span id="tmdbAutoStatus" class="btn primary" role="status" aria-live="polite">بررسی خودکار TMDB</span></div>
+      <div class="film-toolbar panel"><div><strong>آرشیو آثار کتاب</strong><p id="tmdbProgress" class="muted">پس از ورود، بررسی و تکمیل اطلاعات TMDB به‌صورت خودکار ادامه پیدا می‌کند.</p><p id="filmCoverage" class="muted">در حال محاسبه پوشش فصل‌ها…</p></div><span id="tmdbAutoStatus" class="btn primary" role="status" aria-live="polite">بررسی خودکار TMDB</span></div>
       <div class="notice extraction-note"><strong>قاعده ثبت اطلاعات</strong> ارجاع کتاب و عنوان ثبت‌شده در منبع دست‌نخورده می‌ماند. اطلاعات فیلم و سریال، پوستر، کارگردان یا سازندگان، تاریخ انتشار، بازیگران و امتیاز از TMDB جداگانه نگهداری می‌شوند. تطبیق‌های مبهم فقط پس از انتخاب تو تأیید خواهند شد.</div>
       <div id="filmList" class="film-grid"><div class="empty">با ورود به این بخش، آثار به‌صورت صفحه‌بندی‌شده نمایش داده می‌شوند.</div></div>
       <div id="filmPagination" class="film-pagination" aria-label="صفحه‌بندی آرشیو فیلم‌ها"></div>
@@ -412,6 +412,10 @@ const client = window.supabase?.createClient ? window.supabase.createClient(SUPA
 const state = { user:null, book:null, settings:null, chapters:[], chapterSections:[], progress:[], sessions:[], notes:[], terms:[], films:[], mentions:[], filmRecords:[], plans:[], tasks:[] };
 let filmPageIndex=0;
 const FILM_PAGE_SIZE=24;
+let filmSearchIndex=new Map();
+let filmMentionsIndex=new Map();
+let chapterFilmCounts=new Map();
+let assignedFilmIds=new Set();
 let editingSession = null;
 let lastLoadedUserId = null;
 let loadingPromise = null;
@@ -619,6 +623,7 @@ async function loadAll(options={}) {
     const failed=queries.find(q=>q.error);
     if(failed) throw failed.error;
     [state.book,state.settings,state.chapters,state.chapterSections,state.progress,state.sessions,state.notes,state.terms,state.films,state.mentions,state.filmRecords,state.plans,state.tasks]=queries.map(q=>q.data || []);
+    if(refreshCatalog) rebuildFilmIndexes();
     if (!state.book) throw new Error('رکورد کتاب در جدول books پیدا نشد.');
     $('appView').dataset.loadedUser = uid;
     renderAll(); $('syncState').textContent='همگام‌سازی انجام شد';
@@ -820,25 +825,46 @@ function normalizeFilmSearch(value) {
     .replace(/پراید/g,'پرایت').replace(/[’'"]/g,' ')
     .replace(/[،,؛;:!?؟.()\[\]{}]/g,' ').replace(/\s+/g,' ').trim();
 }
+function rebuildFilmIndexes() {
+  filmSearchIndex=new Map();
+  for(const film of state.films){
+    const searchable=[film.title_original,film.title_fa,film.tmdb_title,film.tmdb_original_title,film.director,film.tmdb_director,film.tmdb_created_by,film.country,film.tmdb_overview,(film.tmdb_genres||[]).map(g=>g.name).join(' '),(film.tmdb_networks||[]).map(n=>n.name).join(' '),(film.tmdb_cast||[]).map(p=>p.name).join(' ')].filter(Boolean).join(' ');
+    filmSearchIndex.set(Number(film.id),normalizeFilmSearch(searchable));
+  }
+  filmMentionsIndex=new Map();chapterFilmCounts=new Map();assignedFilmIds=new Set();
+  const chapterSets=new Map();
+  for(const mention of state.mentions){
+    const filmId=Number(mention.film_id);
+    if(!filmMentionsIndex.has(filmId))filmMentionsIndex.set(filmId,[]);
+    filmMentionsIndex.get(filmId).push(mention);
+    if(mention.chapter_id!==null&&mention.chapter_id!==undefined){
+      assignedFilmIds.add(filmId);
+      const chapterId=Number(mention.chapter_id);
+      if(!chapterSets.has(chapterId))chapterSets.set(chapterId,new Set());
+      chapterSets.get(chapterId).add(filmId);
+    }
+  }
+  chapterFilmCounts=new Map([...chapterSets].map(([chapterId,films])=>[chapterId,films.size]));
+}
 function renderFilms() {
   const q=normalizeFilmSearch($('filmSearch').value);
   const filter=$('filmFilter')?.value||'all';
   const chapterSelect=$('filmChapterFilter');
-  const mentionsByFilm=new Map();
-  for(const mention of state.mentions){const key=Number(mention.film_id);if(!mentionsByFilm.has(key))mentionsByFilm.set(key,[]);mentionsByFilm.get(key).push(mention);}
+  const mentionsByFilm=filmMentionsIndex;
   if(chapterSelect){
     const current=chapterSelect.value||'all';
-    chapterSelect.innerHTML='<option value="all">همه فصل‌ها</option>'+state.chapters.map(ch=>{const count=state.mentions.filter(m=>Number(m.chapter_id)===Number(ch.id)).length;return '<option value="'+ch.id+'">فصل '+fa(ch.chapter_number)+' · '+esc(ch.title_fa)+(count?' ('+fa(count)+' ارجاع)':'')+'</option>';}).join('')+'<option value="unassigned">بدون فصل مشخص</option>';
+    chapterSelect.innerHTML='<option value="all">همه فصل‌ها</option>'+state.chapters.map(ch=>{const count=chapterFilmCounts.get(Number(ch.id))||0;return '<option value="'+ch.id+'">فصل '+fa(ch.chapter_number)+' · '+esc(ch.title_fa)+(count?' ('+fa(count)+' فیلم)':'')+'</option>';}).join('')+'<option value="unassigned">بدون فصل مشخص</option>';
     chapterSelect.value=[...chapterSelect.options].some(o=>o.value===current)?current:'all';
   }
   const activeChapter=chapterSelect?.value||'all';
   const records=new Map(state.filmRecords.map(r=>[Number(r.film_id),r]));
   const arr=state.films.filter(f=>{
     const record=records.get(Number(f.id));
-    const hay=normalizeFilmSearch(`${f.title_original||''} ${f.title_fa||''} ${f.tmdb_title||''} ${f.tmdb_original_title||''} ${f.director||''} ${f.tmdb_director||''} ${f.tmdb_created_by||''} ${f.country||''} ${f.tmdb_overview||''} ${(f.tmdb_genres||[]).map(g=>g.name).join(' ')} ${(f.tmdb_networks||[]).map(n=>n.name).join(' ')}`);
+    const hay=filmSearchIndex.get(Number(f.id))||'';
     const textMatch=!q||hay.includes(q);
     const filmMentions=mentionsByFilm.get(Number(f.id))||[];
-    const chapterMatch=activeChapter==='all'||(activeChapter==='unassigned'?!filmMentions.length:filmMentions.some(m=>String(m.chapter_id)===activeChapter));
+    const hasChapter=filmMentions.some(m=>m.chapter_id!==null&&m.chapter_id!==undefined);
+    const chapterMatch=activeChapter==='all'||(activeChapter==='unassigned'?!hasChapter:filmMentions.some(m=>String(m.chapter_id)===activeChapter));
     const watchMatch=filter==='all'||(filter==='movie'&&f.tmdb_media_type==='movie')||(filter==='tv'&&f.tmdb_media_type==='tv')||(filter==='unknown'&&!f.tmdb_media_type)||(filter==='tv_candidates'&&f.tmdb_match_status==='needs_review'&&Array.isArray(f.tmdb_candidates)&&f.tmdb_candidates.some(c=>c.media_type==='tv'))||(filter==='needs_review'&&f.tmdb_match_status==='needs_review')||(filter==='not_found'&&f.tmdb_match_status==='not_found')||(filter==='error'&&f.tmdb_match_status==='error')||(['to_watch','watched','rewatch'].includes(filter)&&(record?.watch_status||'to_watch')===filter);
     return textMatch&&chapterMatch&&watchMatch;
   });
@@ -858,6 +884,8 @@ function renderFilms() {
   const tmdbWithPoster=state.films.filter(f=>!!f.tmdb_poster_path).length;
   const withTvCandidates=state.films.filter(f=>f.tmdb_match_status==='needs_review'&&Array.isArray(f.tmdb_candidates)&&f.tmdb_candidates.some(c=>c.media_type==='tv')).length;
   $('tmdbProgress').textContent=`TMDB: ${fa(tmdbMatched)} تطبیق‌شده · ${fa(tmdbWithPoster)} پوستر دریافت‌شده · ${fa(needsReview)} نیازمند بازبینی · ${fa(withTvCandidates)} دارای نامزد سریال · ${fa(tmdbQueueRemaining)} در صف خودکار`;
+  const coverage=$('filmCoverage');
+  if(coverage){const unassigned=Math.max(0,state.films.length-assignedFilmIds.size);const percent=state.films.length?Math.round(assignedFilmIds.size/state.films.length*100):0;coverage.textContent=`دسته‌بندی‌شده در فصل‌های کتاب: ${fa(assignedFilmIds.size)} اثر (${fa(percent)}٪) · بدون فصل مشخص: ${fa(unassigned)} اثر؛ این عدد فقط ارجاعات ثبت‌شده را می‌شمارد.`;}
   const autoStatus=$('tmdbAutoStatus');
   if(autoStatus)autoStatus.textContent=tmdbQueueRemaining>0?'بررسی خودکار در پس‌زمینه فعال است':'بررسی خودکار تکمیل شد';
   $('filmCount').textContent=`${fa(arr.length)} عنوان در این فیلتر · ${fa(state.films.length)} عنوان کتاب · ${fa(watched)} تماشا‌شده · ${fa(needsReview)} نیازمند تطبیق`;
@@ -1139,7 +1167,7 @@ async function callTmdb(body) {
   return data;
 }
 let filmSearchTimer=null;
-$('filmSearch').addEventListener('input',()=>{window.clearTimeout(filmSearchTimer);filmSearchTimer=window.setTimeout(()=>{filmPageIndex=0;renderFilms();},140);});
+$('filmSearch').addEventListener('input',()=>{window.clearTimeout(filmSearchTimer);filmSearchTimer=window.setTimeout(()=>{filmPageIndex=0;renderFilms();},220);});
 $('filmFilter').addEventListener('change',()=>{filmPageIndex=0;renderFilms();});
 $('filmChapterFilter').addEventListener('change',()=>{filmPageIndex=0;renderFilms();});
 $('filmPagination').addEventListener('click',event=>{
