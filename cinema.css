@@ -261,3 +261,34 @@ html[data-theme="dark"] :is(.dashboard-links .btn.primary, .auth-card .btn.prima
   .chapter-film-progress { grid-template-columns: minmax(0, 1fr); }
   .chapter-film-progress .btn { width: 100%; }
 }
+
+/* Lightweight page-level loading state for the large film archive. */
+.film-loading {
+  grid-column: 1 / -1;
+  display: flex;
+  min-height: 190px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 9px;
+  padding: 26px 18px;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  color: var(--muted);
+  background: var(--paper);
+  text-align: center;
+}
+.film-loading strong { color: var(--ink); font-size: 13px; }
+.film-loading span:not(.film-spinner) { max-width: 440px; font-size: 11px; }
+.film-spinner {
+  width: 25px;
+  height: 25px;
+  border: 2px solid var(--line);
+  border-top-color: var(--cinema-gold);
+  border-radius: 50%;
+  animation: cinema-spin .8s linear infinite;
+}
+.film-loading-error { border-color: #b77c70; }
+.film-loading-error strong { color: var(--red); }
+@keyframes cinema-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .film-spinner { animation: none; } }
