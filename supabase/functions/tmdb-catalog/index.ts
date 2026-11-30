@@ -289,8 +289,8 @@ Deno.serve(async (req: Request) => {
       const film = await getFilm(db, filmId);
       const searchFilm = { ...film, title_original: body.query || film.title_original };
       const results = await searchForFilm(searchFilm, apiKey);
-      const ranked = rankCandidates(searchFilm, results);
-      const candidates = await persistCandidates(db, filmId, ranked, results.length ? "needs_review" : "not_found", ranked[0]?.score ?? null);
+      const { ranked, top } = rankCandidates(searchFilm, results);
+      const candidates = await persistCandidates(db, filmId, ranked, results.length ? "needs_review" : "not_found", top?.score ?? null);
       return json({ candidates });
     }
 
