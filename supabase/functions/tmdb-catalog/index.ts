@@ -168,6 +168,19 @@ async function searchForFilm(film: any, apiKey: string) {
   return [...all.values()];
 }
 
+async function searchUnscopedForFilm(film: any, apiKey: string) {
+  const variants = titleVariants(film.title_original || film.title_fa || "");
+  if (film.title_fa && !variants.includes(film.title_fa)) variants.push(film.title_fa);
+  const all = new Map<number, any>();
+  for (const query of variants.slice(0, 4)) {
+    const language = /[\\u0600-\\u06FF]/.test(query) ? "fa-IR" : "en-US";
+    const results = await searchMovie(query, null, apiKey, language);
+    for (const item of results) if (item?.id) all.set(Number(item.id), item);
+    if (all.size >= 40) break;
+  }
+  return [...all.values()];
+}
+
 function rankCandidates(film: any, results: any[]) {
   const variants = titleVariants(film.title_original || "");
   if (film.title_fa) variants.push(film.title_fa);
@@ -185,8 +198,8 @@ function rankCandidates(film: any, results: any[]) {
     return { movie, titleScore, candidateYear, exact, score };
   }).sort((a, b) => b.score - a.score);
   const exactTop = ranked.filter((x) => x.exact && (!film.release_year || x.candidateYear === Number(film.release_year)));
-  const top = ranked[0];
-  const second = ranked[1];
+  const top = exactTop.length === 1 ? exactTop[0] : ranked[0];
+  const second = ranked.find((x) => x !== top);
   const ambiguous = !film.release_year && exactTop.length > 1;
   const confident = !!top && top.exact && top.titleScore >= 0.98 &&
     (!film.release_year || top.candidateYear === Number(film.release_year)) &&
@@ -228,7 +241,7 @@ Deno.serve(async (req: Request) => {
     const action = String(body.action || "");
     const runnerHeader = req.headers.get("x-cinema-runner") || "";
     let internalRunner = false;
-    if (["enrich_batch", "retry_batch", "apply_match", "auto_exact_batch"].includes(action) && runnerHeader) {
+    if (["enrich_batch", "retry_batch", "apply_match", "auto_exact_batch", "deep_search_batch"].includes(action) && runnerHeader) {
       const { data: runnerKey, error: runnerError } = await db.rpc("get_tmdb_catalog_runner_key");
       internalRunner = !runnerError && !!runnerKey && runnerHeader === runnerKey;
     }
@@ -262,6 +275,47 @@ Deno.serve(async (req: Request) => {
       }
       const result = await saveDetails(db, filmId, tmdbId, apiKey, null);
       return json({ film: result });
+    }
+
+    if (action === "deep_search_batch") {
+      const batchSize = Math.min(Math.max(Number(body.batch_size) || 50, 1), 100);
+      const { data: films, error: filmsError } = await db.from("films")
+        .select("id,title_original,title_fa,release_year")
+        .eq("tmdb_match_status", "not_found")
+        .order("id", { ascending: true })
+        .limit(batchSize);
+      if (filmsError) throw filmsError;
+
+      let matched = 0, needsReview = 0, notFound = 0, failed = 0;
+      for (const film of (films || [])) {
+        try {
+          const results = await searchUnscopedForFilm(film, apiKey);
+          if (!results.length) {
+            await persistCandidates(db, film.id, [], "not_found", null);
+            notFound++;
+            continue;
+          }
+          const { ranked, top, confident } = rankCandidates(film, results);
+          if (confident && top) {
+            await saveDetails(db, film.id, Number(top.movie.id), apiKey, Number(top.score.toFixed(3)));
+            matched++;
+          } else {
+            await persistCandidates(db, film.id, ranked, "needs_review", top ? Number(top.score.toFixed(3)) : null);
+            needsReview++;
+          }
+        } catch (error) {
+          failed++;
+          await db.from("films").update({
+            tmdb_last_error: String(error?.message || error).slice(0, 500),
+            tmdb_checked_at: new Date().toISOString(),
+          }).eq("id", film.id);
+        }
+      }
+      const { count, error: countError } = await db.from("films")
+        .select("id", { count: "exact", head: true })
+        .eq("tmdb_match_status", "not_found");
+      if (countError) throw countError;
+      return json({ processed: (films || []).length, matched, needs_review: needsReview, not_found: notFound, failed, remaining: count || 0 });
     }
 
     if (action === "auto_exact_batch") {
