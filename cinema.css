@@ -219,3 +219,45 @@ html[data-theme="dark"] :is(.dashboard-links .btn.primary, .auth-card .btn.prima
   background: var(--cinema-gold);
   border-color: transparent;
 }
+
+
+/* Chapter-level film watch progress */
+#filmCoverage { margin: 5px 0 0; font-size: 11px; line-height: 1.8; }
+.chapter-film-progress {
+  display: grid;
+  grid-template-columns: minmax(70px, 1fr) auto;
+  align-items: center;
+  gap: 7px 12px;
+  margin: 11px 0 3px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--soft);
+}
+.chapter-film-progress-label {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.chapter-film-progress-label strong { color: var(--ink); white-space: nowrap; }
+.chapter-film-track {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--line);
+}
+.chapter-film-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #78977f, var(--cinema-gold));
+}
+.chapter-film-progress .btn { white-space: nowrap; }
+@media (max-width: 440px) {
+  .chapter-film-progress { grid-template-columns: minmax(0, 1fr); }
+  .chapter-film-progress .btn { width: 100%; }
+}
