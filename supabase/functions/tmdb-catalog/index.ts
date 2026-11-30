@@ -158,7 +158,10 @@ async function searchForFilm(film: any, apiKey: string) {
   const all = new Map<number, any>();
   for (const query of variants.slice(0, 3)) {
     const language = /[\u0600-\u06FF]/.test(query) ? "fa-IR" : "en-US";
-    const results = await searchMovie(query, film.release_year || null, apiKey, language);
+    let results = await searchMovie(query, film.release_year || null, apiKey, language);
+    if (!results.length && film.release_year) {
+      results = await searchMovie(query, null, apiKey, language);
+    }
     for (const item of results) if (item?.id) all.set(Number(item.id), item);
     if (all.size >= 8) break;
   }
