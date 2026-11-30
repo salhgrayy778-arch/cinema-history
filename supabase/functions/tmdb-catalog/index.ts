@@ -310,7 +310,7 @@ Deno.serve(async (req: Request) => {
         .select("id,title_original,title_fa,release_year")
         .or("tmdb_match_status.eq.not_checked,and(tmdb_match_status.eq.needs_review,tmdb_checked_at.is.null),and(tmdb_match_status.eq.not_found,tmdb_checked_at.is.null)")
         .order("id", { ascending: true })
-        .limit(Math.min(Math.max(Number(body.batch_size) || 10, 1), 30));
+        .limit(Math.min(Math.max(Number(body.batch_size) || 10, 1), 100));
       if (filmsError) throw filmsError;
       let matched = 0, needsReview = 0, notFound = 0, failed = 0;
       for (const film of (films || [])) {
