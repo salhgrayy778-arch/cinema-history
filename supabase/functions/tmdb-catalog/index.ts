@@ -225,7 +225,7 @@ Deno.serve(async (req: Request) => {
     const action = String(body.action || "");
     const runnerHeader = req.headers.get("x-cinema-runner") || "";
     let internalRunner = false;
-    if (["enrich_batch", "retry_batch", "apply_match"].includes(action) && runnerHeader) {
+    if (["enrich_batch", "retry_batch", "apply_match", "auto_exact_batch"].includes(action) && runnerHeader) {
       const { data: runnerKey, error: runnerError } = await db.rpc("get_tmdb_catalog_runner_key");
       internalRunner = !runnerError && !!runnerKey && runnerHeader === runnerKey;
     }
@@ -259,6 +259,64 @@ Deno.serve(async (req: Request) => {
       }
       const result = await saveDetails(db, filmId, tmdbId, apiKey, null);
       return json({ film: result });
+    }
+
+    if (action === "auto_exact_batch") {
+      const batchSize = Math.min(Math.max(Number(body.batch_size) || 400, 1), 500);
+      const { data: films, error: filmsError } = await db.from("films")
+        .select("id,title_original,title_fa,release_year,tmdb_candidates")
+        .eq("tmdb_match_status", "needs_review")
+        .not("release_year", "is", null)
+        .order("id", { ascending: true })
+        .limit(batchSize);
+      if (filmsError) throw filmsError;
+
+      let matched = 0, ambiguous = 0, skipped = 0, failed = 0;
+      for (const film of (films || [])) {
+        const variants = titleVariants(film.title_original || "");
+        if (film.title_fa && !variants.includes(film.title_fa)) variants.push(film.title_fa);
+        const candidates = Array.isArray(film.tmdb_candidates) ? film.tmdb_candidates : [];
+        const exact = candidates.filter((movie: any) => {
+          const candidateYear = Number(String(movie.release_date || "").slice(0, 4)) || null;
+          if (!candidateYear || candidateYear !== Number(film.release_year)) return false;
+          const fields = [movie.title || "", movie.original_title || ""];
+          return variants.some((variant) => fields.some((field) => normalise(variant) === normalise(field)));
+        });
+        const unique = new Map<number, any>();
+        for (const candidate of exact) {
+          const id = Number(candidate.id);
+          if (Number.isInteger(id) && id > 0) unique.set(id, candidate);
+        }
+        if (unique.size !== 1) {
+          if (unique.size > 1) ambiguous++;
+          else skipped++;
+          continue;
+        }
+        const tmdbId = [...unique.keys()][0];
+        try {
+          await saveDetails(db, film.id, tmdbId, apiKey, 1);
+          matched++;
+        } catch (error) {
+          failed++;
+          await db.from("films").update({
+            tmdb_last_error: String(error?.message || error).slice(0, 500),
+            tmdb_checked_at: new Date().toISOString(),
+          }).eq("id", film.id);
+        }
+      }
+      const { count, error: countError } = await db.from("films")
+        .select("id", { count: "exact", head: true })
+        .eq("tmdb_match_status", "needs_review")
+        .not("release_year", "is", null);
+      if (countError) throw countError;
+      return json({
+        processed: (films || []).length,
+        matched,
+        ambiguous,
+        skipped,
+        failed,
+        remaining: count || 0,
+      });
     }
 
     if (action === "retry_batch") {
