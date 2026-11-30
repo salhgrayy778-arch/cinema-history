@@ -604,6 +604,23 @@ async function initializeUser(userId) {
   }
 }
 
+const FILM_CATALOG_FIELDS='id,title_original,title_fa,release_year,director,country,source_status,tmdb_match_status,tmdb_checked_at,tmdb_title,tmdb_original_title,tmdb_release_date,tmdb_poster_path,tmdb_vote_average,tmdb_vote_count,tmdb_director,tmdb_genres,tmdb_original_language,tmdb_production_countries,tmdb_imdb_id,tmdb_url,tmdb_retry_count,tmdb_media_type,tmdb_last_air_date,tmdb_season_count,tmdb_episode_count,tmdb_episode_runtime_minutes,tmdb_runtime_minutes,tmdb_created_by,tmdb_networks,tmdb_tv_status,tmdb_candidates';
+async function fetchFilmCatalog(){
+  const pageSize=750;
+  const first=await client.from('films').select(FILM_CATALOG_FIELDS,{count:'exact'})
+    .order('release_year',{ascending:true}).order('id',{ascending:true}).range(0,pageSize-1);
+  if(first.error)return first;
+  const total=Number(first.count??first.data?.length??0);
+  if(total<=pageSize)return {data:first.data||[],error:null};
+  const offsets=[];
+  for(let from=pageSize;from<total;from+=pageSize)offsets.push(from);
+  const pages=await Promise.all(offsets.map(from=>client.from('films').select(FILM_CATALOG_FIELDS)
+    .order('release_year',{ascending:true}).order('id',{ascending:true}).range(from,Math.min(from+pageSize-1,total-1))));
+  const failed=pages.find(page=>page.error);
+  if(failed)return {data:null,error:failed.error};
+  return {data:[...(first.data||[]),...pages.flatMap(page=>page.data||[])],error:null};
+}
+
 async function loadAll(options={}) {
   if (!state.user || !client) return;
   if (loadingPromise) return loadingPromise;
@@ -620,7 +637,7 @@ async function loadAll(options={}) {
       client.from('study_sessions').select('*').eq('user_id',uid).eq('book_slug',BOOK).order('study_date',{ascending:false}).order('created_at',{ascending:false}),
       client.from('notes').select('*').eq('user_id',uid).eq('book_slug',BOOK).order('created_at',{ascending:false}),
       client.from('glossary_terms').select('*').eq('user_id',uid).eq('book_slug',BOOK).order('term'),
-      refreshCatalog?client.from('films').select('id,title_original,title_fa,release_year,director,country,source_status,tmdb_match_status,tmdb_checked_at,tmdb_title,tmdb_original_title,tmdb_release_date,tmdb_poster_path,tmdb_vote_average,tmdb_vote_count,tmdb_director,tmdb_genres,tmdb_original_language,tmdb_production_countries,tmdb_imdb_id,tmdb_url,tmdb_retry_count,tmdb_media_type,tmdb_last_air_date,tmdb_season_count,tmdb_episode_count,tmdb_episode_runtime_minutes,tmdb_runtime_minutes,tmdb_created_by,tmdb_networks,tmdb_tv_status,tmdb_candidates').order('release_year',{ascending:true}):Promise.resolve({data:state.films,error:null}),
+      refreshCatalog?fetchFilmCatalog():Promise.resolve({data:state.films,error:null}),
       refreshCatalog?client.from('film_mentions').select('*').order('page_number'):Promise.resolve({data:state.mentions,error:null}),
       client.from('film_user_records').select('*').eq('user_id',uid).order('created_at',{ascending:false}),
       client.from('daily_study_plans').select('*').eq('user_id',uid).order('plan_date',{ascending:false}),
