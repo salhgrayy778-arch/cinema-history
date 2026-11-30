@@ -42,7 +42,7 @@ body{background:linear-gradient(180deg,#edf7f1 0%,#f2f1e9 100%)}
 .mark{display:none}.sidebar{background:linear-gradient(155deg,#263d35,#1e2d29)}.hero{background:linear-gradient(125deg,#243a33 0%,#38594b 100%)}
 .film-page-head{align-items:flex-end}.film-filters{display:flex;gap:8px;align-items:center;min-width:min(100%,420px)}.film-filters .search{max-width:260px;flex:1}.film-filters select{max-width:165px}
 .film-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 16px}.film-toolbar strong{font-size:13px}.film-toolbar p{margin:2px 0 0}
-.film-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.film-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.film-pagination{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 2px}.film-pagination-info,.film-pagination-controls span{font-size:11px;color:var(--muted)}.film-pagination-controls{display:flex;align-items:center;gap:8px}.film-pagination button:disabled{opacity:.45;cursor:not-allowed}
 .film-record{display:grid;grid-template-columns:116px minmax(0,1fr);gap:13px;padding:12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);min-width:0}
 .film-poster{width:116px;aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:#e8eee8;border:1px solid #dfe7df;position:relative}.film-poster img{display:block;width:100%;height:100%;object-fit:cover}
 .poster-empty{height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:10px;text-align:center;color:#718077;font-size:10px;background:linear-gradient(145deg,#e7f2eb,#f5f2e7)}.poster-empty span{font-size:25px;line-height:1}
@@ -337,13 +337,14 @@ html[data-theme="navy"] body{background:radial-gradient(ellipse at 12% 8%,rgba(2
       </div>
       <div class="film-toolbar panel"><div><strong>آرشیو آثار کتاب</strong><p id="tmdbProgress" class="muted">پس از ورود، بررسی و تکمیل اطلاعات TMDB به‌صورت خودکار ادامه پیدا می‌کند.</p></div><span id="tmdbAutoStatus" class="btn primary" role="status" aria-live="polite">بررسی خودکار TMDB</span></div>
       <div class="notice extraction-note"><strong>قاعده ثبت اطلاعات</strong> ارجاع کتاب و عنوان ثبت‌شده در منبع دست‌نخورده می‌ماند. اطلاعات فیلم و سریال، پوستر، کارگردان یا سازندگان، تاریخ انتشار، بازیگران و امتیاز از TMDB جداگانه نگهداری می‌شوند. تطبیق‌های مبهم فقط پس از انتخاب تو تأیید خواهند شد.</div>
-      <div id="filmList" class="film-grid"><div class="empty">در حال دریافت فهرست فیلم‌ها…</div></div>
+      <div id="filmList" class="film-grid"><div class="empty">با ورود به این بخش، آثار به‌صورت صفحه‌بندی‌شده نمایش داده می‌شوند.</div></div>
+      <div id="filmPagination" class="film-pagination" aria-label="صفحه‌بندی آرشیو فیلم‌ها"></div>
       <div class="tmdb-credit"><img src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue.svg" alt="TMDB" loading="lazy"><div><strong>اطلاعات تکمیلی از TMDB</strong><p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p><a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database</a> · <a href="https://www.themoviedb.org/about/logos-attribution" target="_blank" rel="noopener">راهنمای نشان و انتساب TMDB</a></div></div>
     </section>
     <section id="page-plan" class="page hidden"><div class="page-head"><div><h2>برنامه روزانه</h2><p>برنامه مطالعه، تماشای فیلم و مرور یادداشت‌ها</p></div></div>
       <div id="dailyRitual" class="daily-ritual" aria-live="polite"></div>
       <div class="panel"><div class="panel-head"><h3>ثبت برنامه روز</h3></div><form id="planForm"><div class="grid"><div class="field"><label for="planDate">تاریخ</label><input id="planDate" type="date" required></div><div class="field"><label for="planMinutes">هدف زمانی (دقیقه)</label><input id="planMinutes" type="number" min="1"></div><div class="field full"><label for="planReflection">هدف و تمرکز روز</label><textarea id="planReflection" placeholder="امروز چه بخشی را می‌خوانی و روی چه پرسشی تمرکز می‌کنی؟"></textarea></div></div><button class="btn primary" type="submit">ذخیره برنامه روز</button></form></div>
-      <div class="panel"><div class="panel-head"><h3>افزودن فعالیت به برنامه</h3></div><form id="taskForm"><div class="grid"><div class="field"><label for="taskDate">تاریخ برنامه</label><input id="taskDate" type="date" required></div><div class="field"><label for="taskType">نوع فعالیت</label><select id="taskType"><option value="reading">مطالعه کتاب</option><option value="film">تماشای فیلم</option><option value="review">مرور</option><option value="writing">نوشتن و تحلیل</option><option value="research">پژوهش تکمیلی</option></select></div><div class="field full"><label for="taskTitle">عنوان فعالیت</label><input id="taskTitle" required placeholder="مثلاً مطالعه صفحات ۲۵ تا ۴۰"></div><div class="field"><label for="taskChapter">فصل</label><select id="taskChapter"><option value="">بدون فصل</option></select></div><div class="field"><label for="taskFilm">فیلم مرتبط</label><select id="taskFilm"><option value="">بدون فیلم</option></select></div><div class="field"><label for="taskPageStart">از صفحه</label><input id="taskPageStart" type="number" min="1"></div><div class="field"><label for="taskPageEnd">تا صفحه</label><input id="taskPageEnd" type="number" min="1"></div><div class="field"><label for="taskMinutes">مدت برنامه (دقیقه)</label><input id="taskMinutes" type="number" min="1"></div></div><button class="btn primary" type="submit">افزودن فعالیت</button></form></div>
+      <div class="panel"><div class="panel-head"><h3>افزودن فعالیت به برنامه</h3></div><form id="taskForm"><div class="grid"><div class="field"><label for="taskDate">تاریخ برنامه</label><input id="taskDate" type="date" required></div><div class="field"><label for="taskType">نوع فعالیت</label><select id="taskType"><option value="reading">مطالعه کتاب</option><option value="film">تماشای فیلم</option><option value="review">مرور</option><option value="writing">نوشتن و تحلیل</option><option value="research">پژوهش تکمیلی</option></select></div><div class="field full"><label for="taskTitle">عنوان فعالیت</label><input id="taskTitle" required placeholder="مثلاً مطالعه صفحات ۲۵ تا ۴۰"></div><div class="field"><label for="taskChapter">فصل</label><select id="taskChapter"><option value="">بدون فصل</option></select></div><div class="field"><label for="taskFilmSearch">جست‌وجوی فیلم مرتبط</label><input id="taskFilmSearch" type="search" placeholder="عنوان فیلم را بنویس…"><small id="taskFilmSearchStatus" class="muted">برای سبک ماندن فرم، نتایج پس از جست‌وجو نمایش داده می‌شوند.</small><select id="taskFilm"><option value="">بدون فیلم</option></select></div><div class="field"><label for="taskPageStart">از صفحه</label><input id="taskPageStart" type="number" min="1"></div><div class="field"><label for="taskPageEnd">تا صفحه</label><input id="taskPageEnd" type="number" min="1"></div><div class="field"><label for="taskMinutes">مدت برنامه (دقیقه)</label><input id="taskMinutes" type="number" min="1"></div></div><button class="btn primary" type="submit">افزودن فعالیت</button></form></div>
       <div class="panel"><div class="panel-head"><h3>برنامه‌های ثبت‌شده</h3></div><div id="planList" class="list"><div class="empty">برنامه‌ای ثبت نشده است.</div></div></div>
     </section>
   </main>
@@ -409,6 +410,8 @@ const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;',
 const localToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 const client = window.supabase?.createClient ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
 const state = { user:null, book:null, settings:null, chapters:[], chapterSections:[], progress:[], sessions:[], notes:[], terms:[], films:[], mentions:[], filmRecords:[], plans:[], tasks:[] };
+let filmPageIndex=0;
+const FILM_PAGE_SIZE=24;
 let editingSession = null;
 let lastLoadedUserId = null;
 let loadingPromise = null;
@@ -667,7 +670,9 @@ function sessionChapterTitle(session) {
   return 'جلسه مطالعه';
 }
 function renderAll() {
-  renderDashboard(); renderChapters(); renderSessions(); renderNotes(); renderTerms(); renderFilms(); renderPlans(); populateSelects();
+  renderDashboard(); renderChapters(); renderSessions(); renderNotes(); renderTerms();
+  if(!$('page-films').classList.contains('hidden')) renderFilms();
+  renderPlans(); populateSelects();
 }
 function renderDashboard() {
   const pages=uniquePageCount();
@@ -780,8 +785,9 @@ function renderChapters() {
 function populateSelects() {
   const chapters='<option value="">بدون انتخاب فصل</option>'+state.chapters.map(c=>`<option value="${c.id}">${fa(c.chapter_number)}. ${esc(c.title_fa)}</option>`).join('');
   for(const id of ['sessionChapter','noteChapter','termChapter','taskChapter']) $(id).innerHTML=chapters;
-  const films='<option value="">بدون انتخاب فیلم</option>'+state.films.map(f=>`<option value="${f.id}">${esc(f.title_fa || f.title_original)}${f.release_year?' ('+fa(f.release_year)+')':''}</option>`).join('');
-  $('taskFilm').innerHTML=films;
+  $('taskFilmSearch').value='';
+  $('taskFilm').innerHTML='<option value="">بدون فیلم</option>';
+  $('taskFilmSearchStatus').textContent='برای سبک ماندن فرم، نتایج پس از جست‌وجو نمایش داده می‌شوند.';
 }
 function renderSessions() {
   $('sessionCount').textContent=fa(state.sessions.length)+' جلسه';
@@ -798,7 +804,7 @@ function renderTerms() {
   $('glossaryList').innerHTML=arr.length?arr.map(t=>`<article class="item" data-search-term="${esc(t.id)}"><div class="item-top"><div><div class="item-title">${esc(t.term)} ${t.term_fa?'· '+esc(t.term_fa):''}</div><div class="item-meta">${esc(state.chapters.find(c=>c.id===t.chapter_id)?.title_fa||'بدون فصل')} · ${t.page_number?'صفحه '+fa(t.page_number):'بدون صفحه'}</div></div><div class="item-actions"><button class="text-btn" type="button" data-edit-term="${t.id}">ویرایش</button><button class="text-btn del" type="button" data-delete-term="${t.id}">حذف</button></div></div><div class="item-body">${esc(t.definition)}</div></article>`).join(''):'<div class="empty">اصطلاحی پیدا نشد.</div>';
 }
 function filmPosterUrl(f,record) {
-  if(f.tmdb_poster_path) return 'https://image.tmdb.org/t/p/w342'+f.tmdb_poster_path;
+  if(f.tmdb_poster_path) return 'https://image.tmdb.org/t/p/w185'+f.tmdb_poster_path;
   if(record?.manual_poster_url) return record.manual_poster_url;
   if(record?.manual_poster_path) return client.storage.from('film-manual-posters').getPublicUrl(record.manual_poster_path).data.publicUrl;
   return '';
@@ -817,6 +823,14 @@ function renderFilms() {
     const watchMatch=filter==='all'||(filter==='movie'&&f.tmdb_media_type==='movie')||(filter==='tv'&&f.tmdb_media_type==='tv')||(filter==='unknown'&&!f.tmdb_media_type)||(filter==='tv_candidates'&&f.tmdb_match_status==='needs_review'&&Array.isArray(f.tmdb_candidates)&&f.tmdb_candidates.some(c=>c.media_type==='tv'))||(filter==='needs_review'&&f.tmdb_match_status==='needs_review')||(filter==='not_found'&&f.tmdb_match_status==='not_found')||(filter==='error'&&f.tmdb_match_status==='error')||(['to_watch','watched','rewatch'].includes(filter)&&(record?.watch_status||'to_watch')===filter);
     return textMatch&&watchMatch;
   });
+  const pageCount=Math.max(1,Math.ceil(arr.length/FILM_PAGE_SIZE));
+  filmPageIndex=Math.max(0,Math.min(filmPageIndex,pageCount-1));
+  const pageStart=filmPageIndex*FILM_PAGE_SIZE;
+  const pageFilms=arr.slice(pageStart,pageStart+FILM_PAGE_SIZE);
+  const mentionsByFilm=new Map();
+  for(const mention of state.mentions){const key=Number(mention.film_id);if(!mentionsByFilm.has(key))mentionsByFilm.set(key,[]);mentionsByFilm.get(key).push(mention);}
+  const chaptersById=new Map(state.chapters.map(chapter=>[Number(chapter.id),chapter]));
+  $('filmPagination').innerHTML=arr.length?`<div class="film-pagination-info">نمایش ${fa(pageStart+1)} تا ${fa(Math.min(pageStart+FILM_PAGE_SIZE,arr.length))} از ${fa(arr.length)} اثر</div><div class="film-pagination-controls"><button class="btn small" type="button" data-film-page="${filmPageIndex-1}" ${filmPageIndex===0?'disabled':''}>صفحه قبل</button><span>صفحه ${fa(filmPageIndex+1)} از ${fa(pageCount)}</span><button class="btn small" type="button" data-film-page="${filmPageIndex+1}" ${filmPageIndex>=pageCount-1?'disabled':''}>صفحه بعد</button></div>`:'';
   const watched=state.filmRecords.filter(r=>r.watch_status==='watched').length;
   const needsReview=state.films.filter(f=>f.tmdb_match_status==='needs_review').length;
   const tmdbMatched=state.films.filter(f=>f.tmdb_match_status==='matched').length;
@@ -830,10 +844,10 @@ function renderFilms() {
   const autoStatus=$('tmdbAutoStatus');
   if(autoStatus)autoStatus.textContent=tmdbQueueRemaining>0?'بررسی خودکار در پس‌زمینه فعال است':'بررسی خودکار تکمیل شد';
   $('filmCount').textContent=`${fa(arr.length)} عنوان در این فیلتر · ${fa(state.films.length)} عنوان کتاب · ${fa(watched)} تماشا‌شده · ${fa(needsReview)} نیازمند تطبیق`;
-  $('filmList').innerHTML=arr.length?arr.map(f=>{
+  $('filmList').innerHTML=arr.length?pageFilms.map(f=>{
     const record=records.get(Number(f.id));
-    const mentions=state.mentions.filter(m=>Number(m.film_id)===Number(f.id));
-    const refs=mentions.map(m=>{const c=state.chapters.find(ch=>Number(ch.id)===Number(m.chapter_id));return `${c?'فصل '+fa(c.chapter_number)+' · '+esc(c.title_fa):'بخش نامشخص'}${m.page_number?'، صفحهٔ چاپی '+fa(m.page_number):''}`}).join(' · ');
+    const mentions=mentionsByFilm.get(Number(f.id))||[];
+    const refs=mentions.map(m=>{const c=chaptersById.get(Number(m.chapter_id));return `${c?'فصل '+fa(c.chapter_number)+' · '+esc(c.title_fa):'بخش نامشخص'}${m.page_number?'، صفحهٔ چاپی '+fa(m.page_number):''}`}).join(' · ');
     const poster=filmPosterUrl(f,record);
     const yearBook=f.release_year?fa(f.release_year):'';
     const yearTmdb=f.tmdb_release_date?fa(String(f.tmdb_release_date).slice(0,4)):'';
@@ -857,11 +871,11 @@ function renderFilms() {
       const candidateYear=String(c.release_date||'').slice(0,4);
       const yearDelta=f.release_year&&candidateYear?Number(candidateYear)-Number(f.release_year):null;
       const originalTitle=c.original_title&&c.original_title!==c.title?`<div class="tmdb-candidate-original">عنوان اصلی: ${esc(c.original_title)}</div>`:'';
-      const poster=c.poster_path?`<img src="https://image.tmdb.org/t/p/w185${esc(c.poster_path)}" alt="پوستر نامزد TMDB" loading="lazy">`:`<div class="tmdb-candidate-no-poster">بدون پوستر</div>`;
+      const poster=c.poster_path?`<img src="https://image.tmdb.org/t/p/w185${esc(c.poster_path)}" alt="پوستر نامزد TMDB" loading="lazy" decoding="async">`:`<div class="tmdb-candidate-no-poster">بدون پوستر</div>`;
       const overview=c.overview?esc(c.overview):'برای این نتیجه خلاصه‌ای در TMDB ثبت نشده است.';
       return `<div class="tmdb-candidate-preview" data-tmdb-preview="${mediaType}:${candidateId}" ${index?'hidden':''}><div class="tmdb-candidate-art">${poster}</div><div class="tmdb-candidate-info"><strong>${esc(c.title||'عنوان نامشخص')}</strong>${originalTitle}<div class="tmdb-candidate-meta"><span>${mediaType==='tv'?'سریال':'فیلم'}</span>${candidateYear?`<span>سال: ${fa(candidateYear)}</span>`:'<span>سال نامشخص</span>'}${yearDelta!==null&&yearDelta!==0?`<span class="tmdb-year-warning">اختلاف با سال کتاب: ${yearDelta>0?'+':''}${fa(yearDelta)}</span>`:''}${c.vote_average?`<span>★ ${Number(c.vote_average).toFixed(1)} · ${fa(c.vote_count||0)} رأی</span>`:''}${c.original_language?`<span>زبان: ${esc(c.original_language)}</span>`:''}</div><p>${overview}</p><a href="https://www.themoviedb.org/${mediaType}/${candidateId}" target="_blank" rel="noopener">مشاهده همین نتیجه در TMDB</a></div></div>`;
     }).join('');
-    const posterHtml=poster?`<img src="${esc(poster)}" alt="پوستر ${esc(f.title_fa||f.title_original)}" loading="lazy">`:`<div class="poster-empty"><span>▧</span><strong>پوستر ثبت نشده</strong><small>در صورت نبود پوستر TMDB، دستی اضافه کن</small></div>`;
+    const posterHtml=poster?`<img src="${esc(poster)}" alt="پوستر ${esc(f.title_fa||f.title_original)}" loading="lazy" decoding="async">`:`<div class="poster-empty"><span>▧</span><strong>پوستر ثبت نشده</strong><small>در صورت نبود پوستر TMDB، دستی اضافه کن</small></div>`;
     const reviewHtml=f.tmdb_match_status==='needs_review'&&candidates.length?`<div class="tmdb-review"><strong class="item-meta">نتایج زیر فقط نامزد هستند، نه تطبیق قطعی. عنوان، سال و خلاصه را با اثر کتاب مقایسه کن.</strong><select data-tmdb-choice>${candidates.map(c=>`<option value="${c.media_type||'movie'}:${c.id}">${c.media_type==='tv'?'سریال':'فیلم'} · ${esc(c.title)}${c.release_date?' · '+esc(c.release_date.slice(0,4)):' · سال نامشخص'}${c.vote_average?' · ★ '+Number(c.vote_average).toFixed(1)+' ('+fa(c.vote_count||0)+' رأی)':''}</option>`).join('')}</select>${candidatePreviewHtml}<button class="btn small primary" type="button" data-apply-tmdb>تأیید این نتیجه</button></div>`: '';
     const statusClass=f.tmdb_match_status==='matched'?'done':'pending';
     const watchedText=record?.watch_status==='watched'&&record.watched_on?`تاریخ تماشا خودکار ثبت شد: ${esc(record.watched_on)}`:record?.watch_status==='rewatch'?'برای بازبینی مجدد':'هنوز تماشا نشده';
@@ -884,6 +898,12 @@ function renderFilms() {
     </article>`;
   }).join(''):`<div class="empty">${state.films.length?'فیلمی با این عبارت یا فیلتر پیدا نشد.':'هنوز فیلمی در آرشیو ثبت نشده است.'}</div>`;
 }
+window.revealFilmRecord=function(filmId){
+  const index=state.films.findIndex(f=>Number(f.id)===Number(filmId));
+  if(index<0)return;
+  filmPageIndex=Math.floor(index/FILM_PAGE_SIZE);
+  renderFilms();
+};
 function dateShift(iso,days){
   const parts=String(iso).split('-').map(Number);
   return new Date(Date.UTC(parts[0],parts[1]-1,parts[2]+days)).toISOString().slice(0,10);
@@ -1101,8 +1121,23 @@ async function callTmdb(body) {
   if(data?.error)throw new Error(data.error);
   return data;
 }
-$('filmSearch').addEventListener('input',renderFilms);
-$('filmFilter').addEventListener('change',renderFilms);
+let filmSearchTimer=null;
+$('filmSearch').addEventListener('input',()=>{window.clearTimeout(filmSearchTimer);filmSearchTimer=window.setTimeout(()=>{filmPageIndex=0;renderFilms();},140);});
+$('filmFilter').addEventListener('change',()=>{filmPageIndex=0;renderFilms();});
+$('filmPagination').addEventListener('click',event=>{
+  const button=event.target.closest('[data-film-page]');
+  if(!button||button.disabled)return;
+  filmPageIndex=Number(button.dataset.filmPage)||0;
+  renderFilms();
+  $('filmList').scrollIntoView({behavior:'smooth',block:'start'});
+});
+$('taskFilmSearch').addEventListener('input',()=>{
+  const query=$('taskFilmSearch').value.trim().toLocaleLowerCase('fa');
+  const matches=query?state.films.filter(f=>`${f.title_fa||''} ${f.title_original||''} ${f.release_year||''}`.toLocaleLowerCase('fa').includes(query)):[];
+  const shown=matches.slice(0,30);
+  $('taskFilm').innerHTML='<option value="">بدون فیلم</option>'+shown.map(f=>`<option value="${f.id}">${esc(f.title_fa||f.title_original)}${f.release_year?' ('+fa(f.release_year)+')':''}</option>`).join('');
+  $('taskFilmSearchStatus').textContent=query?(matches.length?`${fa(matches.length)} نتیجه${matches.length>30?'؛ ۳۰ نتیجه اول نمایش داده شده‌اند':''}`:'فیلمی با این عنوان پیدا نشد.'):'برای سبک ماندن فرم، نتایج پس از جست‌وجو نمایش داده می‌شوند.';
+});
 $('filmList').addEventListener('change',async event=>{
   const card=event.target.closest('[data-film-card]');if(!card)return;
   if(event.target.matches('[data-tmdb-choice]')){
