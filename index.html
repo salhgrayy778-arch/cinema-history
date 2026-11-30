@@ -1027,11 +1027,13 @@ function renderFilms() {
   }).join(''):`<div class="empty">${state.films.length?'فیلمی با این عبارت یا فیلتر پیدا نشد.':'هنوز فیلمی در آرشیو ثبت نشده است.'}</div>`;
   window.filmRenderDirty=false;
 }
-window.revealFilmRecord=function(filmId){
+window.revealFilmRecord=async function(filmId){
   const index=state.films.findIndex(f=>Number(f.id)===Number(filmId));
   if(index<0)return;
   filmPageIndex=Math.floor(index/FILM_PAGE_SIZE);
   renderFilms();
+  try{await ensureFilmDetails([filmId]);}catch(_){return;}
+  if(!$('page-films').classList.contains('hidden')){window.filmRenderDirty=true;renderFilms();}
 };
 function dateShift(iso,days){
   const parts=String(iso).split('-').map(Number);
