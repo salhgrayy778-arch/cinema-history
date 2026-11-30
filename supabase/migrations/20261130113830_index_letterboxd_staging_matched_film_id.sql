@@ -1,0 +1,2 @@
+create index if not exists letterboxd_list_import_staging_matched_film_id_idx
+on private.letterboxd_list_import_staging (matched_film_id);
