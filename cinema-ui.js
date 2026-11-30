@@ -7,8 +7,9 @@
   const status = $('globalSearchStatus');
   const results = $('globalSearchResults');
   const primaryPages = new Set(['dashboard', 'chapters', 'films']);
+  const knownPages = new Set(['dashboard', 'chapters', 'sessions', 'notes', 'glossary', 'films', 'plan']);
 
-  function navigate(page, focus = true) {
+  function navigate(page, focus = true, syncHash = true) {
     const destination = $('page-' + page);
     if (!destination) return;
     for (const section of app.querySelectorAll('.page')) {
@@ -22,6 +23,7 @@
       else button.removeAttribute('aria-current');
     }
     if (page === 'films' && window.filmRenderDirty !== false && typeof renderFilms === 'function') renderFilms();
+    if (syncHash && location.hash !== '#' + page) history.pushState(null, '', '#' + page);
     if (focus) {
       const heading = destination.querySelector('h2');
       heading.tabIndex = -1;
@@ -29,6 +31,17 @@
       window.scrollTo(0, 0);
     }
   }
+
+  window.addEventListener('popstate', () => {
+    const page = location.hash.slice(1);
+    if (knownPages.has(page)) navigate(page, false, false);
+  });
+  window.addEventListener('hashchange', () => {
+    const page = location.hash.slice(1);
+    if (knownPages.has(page)) navigate(page, false, false);
+  });
+  const initialPage = location.hash.slice(1);
+  if (knownPages.has(initialPage)) navigate(initialPage, false, false);
 
   app.addEventListener('click', event => {
     const button = event.target.closest('[data-go], #nav [data-page]');
