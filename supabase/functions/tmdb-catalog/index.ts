@@ -271,7 +271,7 @@ Deno.serve(async (req: Request) => {
     const action = String(body.action || "");
     const runnerHeader = req.headers.get("x-cinema-runner") || "";
     let internalRunner = false;
-    if (["enrich_batch", "retry_batch", "apply_match", "auto_exact_batch", "deep_search_batch", "search"].includes(action) && runnerHeader) {
+    if (["enrich_batch", "retry_batch", "apply_match", "auto_exact_batch", "deep_search_batch", "search", "tv_scan_batch"].includes(action) && runnerHeader) {
       const { data: runnerKey, error: runnerError } = await db.rpc("get_tmdb_catalog_runner_key");
       internalRunner = !runnerError && !!runnerKey && runnerHeader === runnerKey;
     }
@@ -308,6 +308,78 @@ Deno.serve(async (req: Request) => {
       if (mediaType !== "movie" && mediaType !== "tv") return json({ error: "media_type must be movie or tv." }, 400);
       const result = await saveDetails(db, filmId, tmdbId, mediaType, apiKey, null);
       return json({ film: result });
+    }
+
+    if (action === "tv_scan_batch") {
+      const batchSize = Math.min(Math.max(Number(body.batch_size) || 25, 1), 40);
+      const { data: films, error: filmsError } = await db.from("films")
+        .select("id,title_original,title_fa,release_year,tmdb_candidates")
+        .eq("tmdb_match_status", "needs_review")
+        .is("tmdb_media_type", null)
+        .order("id", { ascending: true })
+        .limit(batchSize);
+      if (filmsError) throw filmsError;
+
+      let matched = 0, updatedCandidates = 0, noTvResult = 0, failed = 0;
+      for (const film of (films || [])) {
+        try {
+          const variants = titleVariants(film.title_original || film.title_fa || "");
+          if (film.title_fa && !variants.includes(film.title_fa)) variants.push(film.title_fa);
+          const tvResults = new Map<number, any>();
+          for (const query of variants.slice(0, 2)) {
+            const language = /[\\u0600-\\u06FF]/.test(query) ? "fa-IR" : "en-US";
+            let results = await searchTv(query, film.release_year || null, apiKey, language);
+            if (!results.length && film.release_year) {
+              results = await searchTv(query, null, apiKey, language);
+            }
+            for (const item of results) if (item?.id) tvResults.set(Number(item.id), candidateSummary(item, "tv"));
+            if (tvResults.size >= 20) break;
+          }
+          if (!tvResults.size) {
+            noTvResult++;
+            continue;
+          }
+
+          const combined = new Map<string, any>();
+          const oldCandidates = Array.isArray(film.tmdb_candidates) ? film.tmdb_candidates : [];
+          for (const candidate of oldCandidates) {
+            const mediaType = candidate.media_type === "tv" ? "tv" : "movie";
+            const summary = candidateSummary(candidate, mediaType);
+            if (summary.id) combined.set(`${mediaType}:${summary.id}`, summary);
+          }
+          for (const candidate of tvResults.values()) {
+            combined.set(`tv:${candidate.id}`, candidate);
+          }
+
+          const { ranked, top, confident } = rankCandidates(film, [...combined.values()]);
+          if (confident && top) {
+            await saveDetails(db, film.id, Number(top.movie.id), top.movie.media_type || "movie", apiKey, Number(top.score.toFixed(3)));
+            matched++;
+          } else {
+            await persistCandidates(db, film.id, ranked, "needs_review", top?.score ?? null);
+            updatedCandidates++;
+          }
+        } catch (error) {
+          failed++;
+          await db.from("films").update({
+            tmdb_last_error: String(error?.message || error).slice(0, 500),
+            tmdb_checked_at: new Date().toISOString(),
+          }).eq("id", film.id);
+        }
+      }
+      const { count, error: countError } = await db.from("films")
+        .select("id", { count: "exact", head: true })
+        .eq("tmdb_match_status", "needs_review")
+        .is("tmdb_media_type", null);
+      if (countError) throw countError;
+      return json({
+        processed: (films || []).length,
+        matched,
+        updated_candidates: updatedCandidates,
+        no_tv_result: noTvResult,
+        failed,
+        remaining: count || 0,
+      });
     }
 
     if (action === "deep_search_batch") {
