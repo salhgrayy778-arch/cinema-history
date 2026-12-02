@@ -375,3 +375,38 @@ html[data-theme="dark"] :is(.dashboard-links .btn.primary, .auth-card .btn.prima
   .streak-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .streak-dashboard .btn { min-height: 44px; }
 }
+
+/* A symmetrical screening hall frames the notebook across screen sizes. */
+html[data-theme] body {
+ background:linear-gradient(180deg,#121419aa,#131217eb 78%),url('./assets/screening-hall.webp') center / cover fixed;
+}
+html[data-theme] body::before,html[data-theme] body::after {display:none}
+html[data-theme] .topbar {color:#f9eee1;background:#1a1a1df5;border:1px solid #625554;border-block-end:3px solid #ac574b;border-radius:4px;padding:12px 18px}
+.topbar .brand p {color:#cdbeb0}
+html[data-theme] .sidebar,html[data-theme] .mobile-nav {background:#232126;border:1px solid #65575a;border-radius:6px}
+html[data-theme] .sidebar button.active,html[data-theme] .mobile-tab.active {background:#773b3b;color:white}
+html[data-theme] .page-head {background:#222125;color:#faf1e7;border-inline-start:4px solid #ad6357;border-radius:3px;padding:12px 18px}
+html[data-theme] .page-head :is(p,.sync-line){color:#d8cbc1}
+html[data-theme] #page-dashboard .hero,html[data-theme] .auth-card::before {
+ background:linear-gradient(90deg,#19161b55,#1c151ba8),url('./assets/screening-hall.webp') center / cover;
+}
+html[data-theme] #page-dashboard .hero {border:1px solid #a68b7c;border-radius:4px;text-align:center;padding:clamp(24px,5vw,62px)}
+.hero-meta {justify-content:center}
+html[data-theme] .auth-card {border-radius:6px;border-top:3px solid #a15347;overflow:hidden}
+html[data-theme] .auth-card::before {content:"";display:block;height:115px;margin:-12px -12px 18px}
+html[data-theme] .panel,html[data-theme] .stat,html[data-theme] .daily-ritual {border-radius:5px;border-top:2px solid #8e6255}
+html[data-theme] .dashboard-links {padding:8px;background:#282428;border-radius:4px}
+.film-choice {display:grid;gap:8px;width:100%;margin-block:8px}
+.film-choice button {min-height:44px;text-align:start}
+.film-choice-list {display:grid;gap:4px;max-height:210px;overflow:auto}
+.film-choice summary {cursor:pointer;font-weight:700}
+html[data-theme="dark"] {
+  --bg:#19191d;--paper:#25252a;--soft:#302f34;--line:#555057;
+  --ink:#f7f0e7;--muted:#c9c0bd;--cinema-gold:#e7beb0;--gold:#d8aa91;
+}
+html[data-theme="dark"] :is(.panel,.auth-card,.stat,.film-record,.theme-control) {background:var(--paper);border-color:var(--line)}
+html[data-theme="dark"] :is(input,textarea,select) {background:#1c1c21;color:var(--ink);border-color:#645d61}
+html[data-theme="dark"] .daily-ritual {background:linear-gradient(125deg,#2c292e,#211f24)}
+html[data-theme="dark"] .btn.primary {background:#e8caba;color:#261c1c;border-color:transparent}
+html[data-theme="dark"] .dashboard-links .btn.primary:first-child {background:#8c4241;color:#fff4e8}
+html[data-theme="dark"] .mobile-nav button:not(.active){color:#e2d7d1}

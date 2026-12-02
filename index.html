@@ -281,14 +281,14 @@ html[data-theme="navy"] body{background:radial-gradient(ellipse at 12% 8%,rgba(2
     <button data-page="notes" type="button">یادداشت‌ها</button>
     <button data-page="glossary" type="button">واژه‌نامه</button>
     <button data-page="films" type="button">فیلم‌شناسی</button>
-    <button data-page="plan" type="button">برنامه روزانه</button>
+    <button data-page="plan" type="button">استریک و برنامه روزانه</button>
   </nav><div class="sidebar-foot">David Bordwell · Kristin Thompson<br>نسخه فارسی کتاب · داده‌ها در Supabase</div></aside>
   <main class="main">
     <button id="desktopSearch" class="cinema-search-trigger" type="button">⌕ <span>جست‌وجو در دفتر</span></button>
     <section id="page-dashboard" class="page">
       <div class="page-head"><div><h2>نمای کلی مطالعه</h2><p>گزارش مسیر مطالعه و فعالیت‌های ثبت‌شده</p></div><span id="syncState" class="sync-line">در انتظار اتصال</span></div>
       <div class="hero"><div class="hero-kicker">دفتر پژوهشی شخصی · نسخهٔ فارسی</div><div class="hero-title">تاریخ سینما</div><p>مطالعهٔ منظم متن، تماشای هدفمند فیلم‌ها و ثبت تحلیل‌های مستند.</p><div class="hero-meta"><span>Film History: An Introduction</span><span>ویرایش دوم · ۲۰۰۳</span><span>ترجمهٔ روبرت صافاریان</span><span>۱۰۰۴ صفحهٔ چاپی</span></div><div class="row" style="justify-content:space-between;margin-top:17px"><span style="font-size:11px">پیشرفت صفحات یکتا</span><strong id="dashPercent">۰٪</strong></div><div class="progress-track"><div id="dashFill" class="progress-fill"></div></div><div id="progressHint" class="muted" style="color:#d7e0d6;margin-top:8px"></div></div>
-      <div class="dashboard-links"><button class="btn primary" data-go="chapters" type="button">مرور فصل‌های کتاب</button><button class="btn" data-go="sessions" type="button">ثبت جلسهٔ مطالعه</button></div>
+      <div class="dashboard-links"><button class="btn primary" data-go="plan" type="button">استریک امروز</button><button class="btn primary" data-go="chapters" type="button">مرور فصل‌های کتاب</button><button class="btn" data-go="sessions" type="button">ثبت جلسهٔ مطالعه</button></div>
       <div class="stats"><div class="stat"><small>صفحات یکتای ثبت‌شده</small><strong id="statPages">۰</strong></div><div class="stat"><small>جلسات مطالعه</small><strong id="statSessions">۰</strong></div><div class="stat"><small>فصل‌های تکمیل‌شده</small><strong id="statChapters">۰</strong></div><div class="stat"><small>فیلم‌های تماشا‌شده</small><strong id="statFilms">۰</strong></div></div>
       <section id="dashboardStreak" class="panel streak-dashboard" aria-label="خلاصهٔ استریک" hidden></section>
       <div class="panel"><div class="panel-head"><h3>آخرین فعالیت‌ها</h3></div><div id="recentList" class="list"><div class="empty">هنوز فعالیتی ثبت نشده است.</div></div></div>
@@ -324,7 +324,7 @@ html[data-theme="navy"] body{background:radial-gradient(ellipse at 12% 8%,rgba(2
       <div id="filmPagination" class="film-pagination" aria-label="صفحه‌بندی آرشیو فیلم‌ها"></div>
       <div class="tmdb-credit"><img src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue.svg" alt="TMDB" loading="lazy"><div><strong>اطلاعات تکمیلی از TMDB</strong><p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p><a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database</a> · <a href="https://www.themoviedb.org/about/logos-attribution" target="_blank" rel="noopener">راهنمای نشان و انتساب TMDB</a></div></div>
     </section>
-    <section id="page-plan" class="page hidden"><div class="page-head"><div><h2>برنامه روزانه</h2><p>برنامه مطالعه، تماشای فیلم و مرور یادداشت‌ها</p></div></div>
+    <section id="page-plan" class="page hidden"><div class="page-head"><div><h2>استریک و برنامه روزانه</h2><p>برنامه مطالعه، تماشای فیلم و مرور یادداشت‌ها</p></div></div>
       <section class="panel streak-overview" id="streakOverview" aria-label="وضعیت استریک"></section>
       <div id="dailyRitual" class="daily-ritual"></div>
       <section class="panel streak-section" id="streakCalendar" aria-label="تقویم استریک"></section>
@@ -347,7 +347,7 @@ html[data-theme="navy"] body{background:radial-gradient(ellipse at 12% 8%,rgba(2
       <button class="btn" data-go="sessions" type="button">جلسات مطالعه</button>
       <button class="btn" data-go="notes" type="button">یادداشت‌ها</button>
       <button class="btn" data-go="glossary" type="button">واژه‌نامه</button>
-      <button class="btn" data-go="plan" type="button">برنامهٔ روزانه</button>
+      <button class="btn" data-go="plan" type="button">استریک و برنامهٔ روزانه</button>
     </div>
   </dialog>
   <dialog id="cinemaSearch" class="cinema-dialog" aria-labelledby="cinemaSearchTitle">
@@ -569,15 +569,10 @@ async function ensureDailyRoutine(){
   const ends=state.sessions.map(s=>Number(s.page_end||s.page_start)||0).filter(n=>n>0);
   const pageStart=(ends.length?Math.max(...ends):0)+1,pageEnd=pageStart+2;
   const chapter=state.chapters.find(ch=>pageStart>=Number(ch.start_page_printed)&&pageStart<=Number(ch.end_page_printed));
-  const mentions=state.mentions.filter(m=>chapter&&Number(m.chapter_id)===Number(chapter.id)&&m.film_id).sort((a,b)=>(Number(a.page_number)||99999)-(Number(b.page_number)||99999));
-  const watched=new Set(state.filmRecords.filter(r=>r.watch_status==='watched').map(r=>Number(r.film_id)));
-  const mention=mentions.find(m=>!watched.has(Number(m.film_id)))||mentions[0];
-  const film=mention?state.films.find(f=>Number(f.id)===Number(mention.film_id)):null;
-  const filmTitle=film?((film.title_fa||film.title_original)+(film.release_year?' · '+fa(film.release_year):'')):'یک فیلم کلیدی از فصل جاری';
   const rows=missing.map(type=>{
     if(type==='reading')return {plan_id:plan.id,task_type:'reading',title:'مطالعه سه صفحه از '+(chapter?.title_fa||'کتاب تاریخ سینما')+': صفحات '+fa(pageStart)+' تا '+fa(pageEnd),chapter_id:chapter?.id||null,page_start:pageStart,page_end:pageEnd,planned_minutes:45,sort_order:1};
-    if(type==='film')return {plan_id:plan.id,task_type:'film',title:'تماشای فیلم مرتبط: '+filmTitle,chapter_id:chapter?.id||null,film_id:film?.id||null,planned_minutes:120,sort_order:2};
-    return {plan_id:plan.id,task_type:'writing',title:'تحلیل فیلم: '+filmTitle+' و پیوند آن با مباحث فصل',chapter_id:chapter?.id||null,film_id:film?.id||null,planned_minutes:45,sort_order:3};
+    if(type==='film')return {plan_id:plan.id,task_type:'film',title:'فیلم امروز را انتخاب کن',chapter_id:chapter?.id||null,film_id:null,planned_minutes:120,sort_order:2};
+    return {plan_id:plan.id,task_type:'writing',title:'تحلیل شخصی فیلم امروز',chapter_id:chapter?.id||null,film_id:null,planned_minutes:45,sort_order:3};
   });
   const inserted=await client.from('daily_study_tasks').insert(rows);
   if(inserted.error)throw inserted.error;
@@ -1055,7 +1050,7 @@ function renderDailyRitual(){
   function detail(type){
     const task=taskMap[type];if(!task)return 'برای امروز تعریف نشده';
     if(type==='reading'&&task.page_start)return 'صفحات '+fa(task.page_start)+' تا '+fa(task.page_end);
-    if(type==='film')return task.title;
+    if(type==='film')return state.films.find(f=>String(f.id)===String(task.film_id))?.title_fa || task.title;
     if(type==='writing')return task.notes&&task.notes.trim()?'تحلیل ذخیره شده است؛ می‌توانی آن را ویرایش کنی.':'نظر و تحلیل خودت را در کادر زیر بنویس.';
     return task.title;
   }
@@ -1067,7 +1062,8 @@ function renderDailyRitual(){
       const action=type==='writing'
         ?(task?'<div class="ritual-writing"><textarea data-ritual-notes="'+task.id+'" rows="5" placeholder="تحلیل روایت، ساختار، تعارض، شخصیت‌پردازی، میزانسن، تدوین و ارتباط فیلم با مباحث فصل را اینجا کامل بنویس…">'+esc(task.notes||'')+'</textarea><button type="button" class="ritual-action ritual-save-analysis" data-ritual-save-analysis="'+task.id+'">'+(isDone?'ذخیره و به‌روزرسانی تحلیل':'ذخیره تحلیل و تکمیل')+'</button></div>':'')
         :(task?'<button type="button" class="ritual-action" data-ritual-complete="'+task.id+'" '+(isDone?'disabled':'')+'>'+(isDone?'✓ انجام شد':'ثبت انجام')+'</button>':'');
-      return '<div class="ritual-step '+(isDone?'done':'')+'"><div class="ritual-step-copy"><strong>'+labels[type]+'</strong><small>'+esc(detail(type))+'</small></div>'+action+'</div>';
+      const picker=type==='film' && task && !isDone ? '<details class="film-choice"><summary>انتخاب یا تغییر فیلم امروز</summary><label for="ritualFilmQuery">نام فارسی یا اصلی فیلم</label><input id="ritualFilmQuery" type="search" autocomplete="off"><div class="film-choice-list" aria-live="polite"></div></details>' : '';
+      return '<div class="ritual-step '+(isDone?'done':'')+'"><div class="ritual-step-copy"><strong>'+labels[type]+'</strong><small>'+esc(detail(type))+'</small></div>'+picker+action+'</div>';
     }).join('')+'</div>';
   if(draftText!==null)root.querySelector('[data-ritual-notes]').value=draftText;
 }
@@ -1083,6 +1079,9 @@ async function setDailyTaskStatus(taskId,status){
       toast('برای تکمیل استریک، ابتدا تحلیل شخصی فیلم را بنویس و ذخیره کن.');
       await loadAll();return;
     }
+  }
+  if(status==='completed' && task.task_type==='film' && !task.film_id && task.title==='فیلم امروز را انتخاب کن'){
+    toast('ابتدا فیلم امروز را انتخاب کن.'); const picker=document.querySelector('.film-choice');if(picker){picker.open=true;$('ritualFilmQuery')?.focus();}return;
   }
   const update=await client.from('daily_study_tasks').update(patch).eq('id',taskId);
   if(update.error){toast('ذخیره فعالیت انجام نشد: '+update.error.message);return;}
@@ -1108,7 +1107,41 @@ async function setDailyTaskStatus(taskId,status){
   if(status==='completed' && studyDate===localToday() && dailyRoutineStats().doneToday)toast('فعالیت ثبت شد؛ برنامهٔ امروز کامل است.');
   else toast(status==='completed'?'فعالیت روزانه ثبت شد.':'وضعیت فعالیت به‌روزرسانی شد.');
 }
+function showFilmChoices(input){
+  const fold=value=>String(value||'').toLowerCase().replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\s\u200c]+/g,' ').trim();
+  const q=fold(input.value);
+  const films=state.films.filter(f=>fold([f.title_fa,f.title_original,f.tmdb_title,f.director].join(' ')).includes(q)).slice(0,20);
+  input.nextElementSibling.innerHTML=films.map(f=>'<button type="button" class="btn" data-choose-film="'+esc(f.id)+'">'+esc(f.title_fa||f.title_original)+' · '+esc(f.title_original||'')+' '+(f.release_year?fa(f.release_year):'')+'</button>').join('') || 'فیلمی پیدا نشد.';
+  if(input.value.trim())input.nextElementSibling.insertAdjacentHTML('beforeend','<button class="btn" type="button" data-choose-film="">ثبت عنوان دلخواه «'+esc(input.value.trim())+'»</button>');
+}
+$('dailyRitual').addEventListener('toggle',event=>{
+  if(event.target.matches('.film-choice[open]'))showFilmChoices($('ritualFilmQuery'));
+},true);
+$('dailyRitual').addEventListener('input',event=>{if(event.target.id==='ritualFilmQuery')showFilmChoices(event.target);});
 $('dailyRitual').addEventListener('click',async event=>{
+  const choice=event.target.closest('[data-choose-film]');
+  if(choice){
+    const picker=choice.closest('.film-choice');
+    if(picker.inert)return;
+    const film=state.films.find(f=>String(f.id)===choice.dataset.chooseFilm);
+    const taskId=picker.parentElement.querySelector('[data-ritual-complete]').dataset.ritualComplete;
+    const task=state.tasks.find(t=>String(t.id)===taskId);
+    const title=film ? film.title_fa||film.title_original : $('ritualFilmQuery').value.trim();
+    if(!title||!task)return;
+    const writing=state.tasks.find(t=>t.plan_id===task.plan_id && t.task_type==='writing' && t.sort_order===3 && t.film_id===task.film_id && !t.notes);
+    const ids=writing?[task.id,writing.id]:[task.id];
+    picker.parentElement.inert=true;
+    try{
+      const filmId=film?.id||null;
+      const result=await client.from('daily_study_tasks').update({film_id:filmId,title}).in('id',ids).neq('status','completed').select('id');
+      if(result.error)throw result.error;
+      if(!result.data.some(row=>String(row.id)===taskId))throw new Error('وضعیت فعالیت تغییر کرده است.');
+      for(const row of result.data){const saved=state.tasks.find(t=>t.id===row.id);if(saved)Object.assign(saved,{film_id:filmId,title});}
+      renderPlans();toast('فیلم امروز ذخیره شد.');
+    }catch(error){toast('ذخیره انتخاب انجام نشد: '+error.message);}
+    finally{if(picker.isConnected)picker.parentElement.inert=false;}
+    return;
+  }
   const completeButton=event.target.closest('[data-ritual-complete]');
   if(completeButton){
     const task=state.tasks.find(t=>String(t.id)===String(completeButton.dataset.ritualComplete));
