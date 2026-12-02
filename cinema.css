@@ -410,3 +410,49 @@ html[data-theme="dark"] .daily-ritual {background:linear-gradient(125deg,#2c292e
 html[data-theme="dark"] .btn.primary {background:#e8caba;color:#261c1c;border-color:transparent}
 html[data-theme="dark"] .dashboard-links .btn.primary:first-child {background:#8c4241;color:#fff4e8}
 html[data-theme="dark"] .mobile-nav button:not(.active){color:#e2d7d1}
+
+/* The archival plate uses the active theme's ink, like a two-colour print. */
+html[data-theme] {
+  --archive-shadow:color-mix(in srgb,var(--green) 55%,#16131a);
+  --archive-trim:color-mix(in srgb,var(--gold) 62%,var(--green));
+  --archive-plate:url('./assets/cinema-objects.webp');
+}
+html[data-theme] body {
+  background:radial-gradient(ellipse at 50% 8%,var(--paper),transparent 65%),var(--bg);
+}
+html[data-theme] body::before {
+  content:"";display:block;position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:var(--ink);opacity:.16;
+  mask:var(--archive-plate) center top / 490px auto repeat;
+}
+html[data-theme] :is(.topbar,.page-head,.sidebar,.mobile-nav,.dashboard-links) {
+  background:var(--archive-shadow);border-color:var(--archive-trim);
+}
+html[data-theme] .topbar,html[data-theme] .page-head,html[data-theme] .auth-card {
+  border-inline-start-color:var(--archive-trim);border-block-start-color:var(--archive-trim);
+}
+html[data-theme] :is(.sidebar button.active,.mobile-tab.active) {background:color-mix(in srgb,var(--green-2) 55%,#332b30)}
+html[data-theme] :is(.panel,.stat,.daily-ritual){border-top-color:var(--archive-trim)}
+html[data-theme] #page-dashboard .hero,html[data-theme] .auth-card::before {
+  background:linear-gradient(90deg,transparent,var(--archive-shadow) 53%,transparent),
+    linear-gradient(0deg,color-mix(in srgb,var(--archive-shadow) 68%,transparent),transparent),
+    url('./assets/screening-hall.webp') center / cover;
+  border-color:var(--archive-trim);
+}
+html[data-theme] #page-dashboard .hero {isolation:isolate;padding-bottom:106px}
+html[data-theme] #page-dashboard .hero::after {
+  content:"";display:block;position:absolute;inset:auto 0 0;width:100%;height:78px;
+  transform:none;opacity:.82;background:#fff2d6;pointer-events:none;
+  mask:var(--archive-plate) center / 250px auto repeat-x;
+}
+html[data-theme] .auth-card {position:relative}
+html[data-theme] .auth-card::after {
+  content:"";position:absolute;inset:36px 12% auto;height:76px;
+  pointer-events:none;background:#fff1d2;opacity:.86;
+  mask:var(--archive-plate) center / 235px auto repeat-x;
+}
+@media(max-width:600px){
+  html[data-theme] body::before{mask-size:350px auto;opacity:.11}
+  html[data-theme] #page-dashboard .hero{padding-bottom:88px}
+  html[data-theme] #page-dashboard .hero::after{height:65px;mask-size:210px auto}
+}
