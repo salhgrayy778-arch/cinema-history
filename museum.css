@@ -40,3 +40,48 @@ html[data-theme] #page-dashboard .hero::after{display:none}.hero-meta{justify-co
 @media(max-width:650px){.museum-bar{padding:12px 0}.museum-title{display:block}.museum-title p{margin:8px 0 0}.gallery-doors{grid-template-columns:1fr}.gallery-door{height:26svh;min-height:150px}.gallery-door img{object-position:center 55%}.gallery-door div{padding:16px;background:linear-gradient(270deg,#101511d9,transparent);inset:0;display:flex;flex-direction:column;justify-content:end}.room-view,.library-view{grid-template-columns:1fr;gap:16px;padding:16px 0}.room-photo{height:45svh}.room-actions{margin-top:16px}.book-cover{height:30svh;padding:16px}.room-copy p{margin:8px 0}}
 @media(prefers-reduced-motion:reduce){.room-photo img,.gallery-door img{transition:none;animation:none}}
 html[data-theme] #museum {background:linear-gradient(130deg,color-mix(in srgb,var(--archive-shadow) 60%,#171916),#151715 78%)}
+
+/* Pointer motion gives the gallery a gentle, controllable sense of depth. */
+.gallery-door {
+  transform:translate3d(var(--shift-x,0),var(--shift-y,0),0)
+    rotateX(var(--tilt-x,0)) rotateY(var(--tilt-y,0));
+  transition:transform .28s ease-out;
+  transform-style:preserve-3d;
+}
+.gallery-door img,.room-photo img,.book-cover {
+  transform:translate3d(var(--shift-x,0),var(--shift-y,0),0);
+  transition:transform .3s ease-out;
+  will-change:transform;
+}
+.room-photo {perspective:900px}
+.room-photo::before {content:"";position:absolute;inset:0;pointer-events:none;z-index:1;opacity:.34;mix-blend-mode:screen}
+.room-view[data-room="projection"] .room-photo::before {
+  background:conic-gradient(from 258deg at 20% 46%,transparent 0 9deg,#fff1ce3b 13deg,transparent 19deg 360deg);
+  animation:projector-beam 3.8s ease-in-out infinite alternate;
+  transform-origin:20% 46%;
+}
+.room-view[data-room="motion"] .room-photo::after {
+  content:"";position:absolute;z-index:2;left:50%;top:48%;width:92px;aspect-ratio:1;
+  border:5px solid #d5bd8c;border-radius:50%;
+  background:repeating-conic-gradient(#2b2721 0 12deg,#ddcba2 13deg 18deg,#393127 19deg 30deg);
+  box-shadow:0 6px 24px #0009,inset 0 0 0 17px #201d19;
+  animation:zoetrope-spin 9s linear infinite;opacity:.84;pointer-events:none;
+}
+.room-view[data-room="motion"] .room-photo::before {
+  content:"";position:absolute;z-index:2;left:calc(50% + 15px);top:calc(48% + 15px);
+  width:30px;aspect-ratio:1;border-radius:50%;background:#c9ae78;pointer-events:none;
+}
+.room-view[data-room="sound"] .room-photo img {animation:mic-float 4s ease-in-out infinite alternate}
+.room-view[data-room="sound"] .room-photo::after {
+  content:"";position:absolute;inset:15% 13%;border:1px solid #dfc79880;border-radius:50%;
+  transform:scaleX(.82);pointer-events:none;animation:sound-wave 3s ease-out infinite;
+}
+@keyframes zoetrope-spin {to{transform:rotate(1turn)}}
+@keyframes projector-beam {from{opacity:.13;transform:rotate(-2deg)}to{opacity:.55;transform:rotate(3deg)}}
+@keyframes mic-float {from{transform:translateY(3px)}to{transform:translateY(-5px)}}
+@keyframes sound-wave {0%{opacity:0;transform:scale(.72,.72)}35%{opacity:.25}100%{opacity:0;transform:scale(1.05,1.08)}}
+@media (prefers-reduced-motion:reduce) {
+  .gallery-door,.gallery-door img,.room-photo img,.book-cover {transition:none}
+  .room-photo::before,.room-photo::after {animation:none!important}
+  .room-view[data-room="sound"] .room-photo img {animation:none}
+}

@@ -18,13 +18,40 @@
     if(!active)return;
     const room=rooms[index];
     if(room){
-      scene.innerHTML=`<article class="room-view"><div class="room-photo"><img src="${image(index)}" alt="بازسازی اتاق ${room.title}"><button type="button" class="object-pin" data-exhibit="${index}">＋　${room.name}</button></div><div class="room-copy"><small>${room.zone}</small><h1>${room.title}</h1><p>${room.copy}</p><button class="object-link" data-exhibit="${index}">مشاهدهٔ شیء و سند موزه ↗</button><div class="room-actions"><a class="museum-primary" href="${href(index+1)}">${index===2?'از درِ کتابخانه وارد شو':'ورود به اتاق بعدی'} ←</a><a href="${index?href(index-1):'#museum'}">بازگشت</a></div></div></article>`;
+      scene.innerHTML=`<article class="room-view" data-room="${room.slug}"><div class="room-photo"><img src="${image(index)}" alt="بازسازی اتاق ${room.title}"><button type="button" class="object-pin" data-exhibit="${index}">＋　${room.name}</button></div><div class="room-copy"><small>${room.zone}</small><h1>${room.title}</h1><p>${room.copy}</p><button class="object-link" data-exhibit="${index}">مشاهدهٔ شیء و سند موزه ↗</button><div class="room-actions"><a class="museum-primary" href="${href(index+1)}">${index===2?'از درِ کتابخانه وارد شو':'ورود به اتاق بعدی'} ←</a><a href="${index?href(index-1):'#museum'}">بازگشت</a></div></div></article>`;
     }else if(library){
       scene.innerHTML='<article class="library-view"><div class="book-cover"><small lang="en">FILM HISTORY</small><strong>تاریخ<br>سینما</strong><span>بوردول و تامپسون</span></div><div><small>پایان بازدید · کتابخانه</small><h1>تاریخ سینما</h1><p>دیوید بوردول و کریستین تامپسون<br>ترجمهٔ روبرت صافاریان</p><a class="museum-primary" href="#chapters">باز کردن فصل‌های کتاب ←</a><a class="library-back" href="#room-sound">بازگشت به اتاق صدا</a></div></article>';
     }else{
       scene.innerHTML=`<div class="museum-title"><div><small lang="en">CINEMA HISTORY MUSEUM</small><h1>از حرکت تا صدا<span>.</span></h1></div><p>سه اتاق، سه شیء سینمایی.<br>درِ آخر به کتاب تاریخ سینما باز می‌شود.</p></div><div class="gallery-doors">${rooms.map((r,i)=>`<a class="gallery-door" href="${href(i)}"><img src="${image(i)}" alt=""><div><small>${r.zone}</small><h2>${r.title}</h2><span>ورود به اتاق　←</span></div></a>`).join('')}</div>`;
     }
+    bindRoomMotion();
     if(focus){window.scrollTo(0,0);const h=scene.querySelector('h1');h.tabIndex=-1;h.focus({preventScroll:true});}
+  }
+  let motionFrame=0;
+  function bindRoomMotion(){
+    const targets=scene.querySelectorAll('.gallery-door,.room-photo,.book-cover');
+    scene.onpointermove=event=>{
+      if(!event.isPrimary)return;
+      const bounds=scene.getBoundingClientRect();
+      const x=(event.clientX-bounds.left)/bounds.width-.5;
+      const y=(event.clientY-bounds.top)/bounds.height-.5;
+      cancelAnimationFrame(motionFrame);
+      motionFrame=requestAnimationFrame(()=>{
+        targets.forEach((element,index)=>{
+          const factor=element.classList.contains('book-cover')?11:8;
+          element.style.setProperty('--shift-x',(x*factor*(index%2?1:-1)).toFixed(2)+'px');
+          element.style.setProperty('--shift-y',(y*factor).toFixed(2)+'px');
+          element.style.setProperty('--tilt-x',(y*-3).toFixed(2)+'deg');
+          element.style.setProperty('--tilt-y',(x*4*(index%2?1:-1)).toFixed(2)+'deg');
+        });
+      });
+    };
+    scene.onpointerleave=()=>{
+      targets.forEach(element=>{
+        element.style.setProperty('--shift-x','0px');element.style.setProperty('--shift-y','0px');
+        element.style.setProperty('--tilt-x','0deg');element.style.setProperty('--tilt-y','0deg');
+      });
+    };
   }
   let walking=false;
   scene.addEventListener('click',async event=>{
