@@ -1,4 +1,4 @@
-const cacheName = 'cinema-history-shell-v3';
+const cacheName = 'cinema-history-shell-v4';
 const root = new URL(self.registration.scope);
 const offlinePage = new URL('offline.html', root).href;
 const shellAssets = [
@@ -7,6 +7,7 @@ const shellAssets = [
   offlinePage,
   new URL('cinema.css', root).href,
   new URL('cinema-ui.js', root).href,
+  new URL('streak.js', root).href,
   new URL('pwa.js', root).href,
   new URL('manifest.webmanifest', root).href,
   new URL('assets/cinema-history-mark.svg', root).href,

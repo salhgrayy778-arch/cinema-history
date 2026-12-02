@@ -183,20 +183,6 @@ html[data-theme="plum"]{--bg:#f0eaf1;--paper:#fffaff;--ink:#392d3c;--muted:#8374
 html[data-theme="forest"]{--bg:#e5eee7;--paper:#f9fcf8;--ink:#20352b;--muted:#718278;--green:#1d3b2d;--green-2:#426b50;--line:#d1dfd4;--gold:#c9aa60;--soft:#e5efe7;--shadow:0 12px 30px rgba(27,56,39,.09)}
 .daily-ritual{position:relative;overflow:hidden;margin:0 0 16px;padding:20px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(125deg,var(--paper),var(--soft));box-shadow:var(--shadow)}
 .daily-ritual:after{content:"";position:absolute;inset:auto -30px -80px auto;width:230px;height:230px;border:1px solid color-mix(in srgb,var(--gold) 24%,transparent);border-radius:50%;box-shadow:0 0 0 18px color-mix(in srgb,var(--gold) 5%,transparent),0 0 0 38px color-mix(in srgb,var(--green) 4%,transparent);pointer-events:none}
-.ritual-top{position:relative;z-index:1;display:flex;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:16px}
-.ritual-fire{width:72px;height:72px;display:grid;place-items:center;flex:0 0 72px;border-radius:20px;background:color-mix(in srgb,var(--gold) 12%,var(--paper));border:1px solid color-mix(in srgb,var(--gold) 35%,var(--line))}
-.ritual-fire span{font-size:43px;line-height:1;filter:grayscale(.72);opacity:.62;transform-origin:50% 80%}
-.ritual-fire.is-lit span{filter:none;opacity:1;animation:cinemaFlame 1.15s ease-in-out infinite alternate}
-@keyframes cinemaFlame{0%{transform:translateY(2px) scale(.94) rotate(-3deg);filter:drop-shadow(0 0 3px rgba(228,117,43,.2))}100%{transform:translateY(-3px) scale(1.08) rotate(3deg);filter:drop-shadow(0 0 12px rgba(228,117,43,.45))}}
-.ritual-count{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
-.ritual-count strong{font-size:35px;line-height:1;color:var(--green);font-variant-numeric:tabular-nums}
-.ritual-count span{font-size:13px;color:var(--muted)}
-.ritual-title{font-size:14px;font-weight:800;margin-bottom:4px}
-.ritual-subtitle{font-size:11px;color:var(--muted)}
-.ritual-status{margin-inline-start:auto;padding:7px 11px;border:1px solid var(--line);border-radius:999px;background:var(--paper);font-size:11px;color:var(--muted)}
-.ritual-status.done{color:var(--green);border-color:color-mix(in srgb,var(--green) 35%,var(--line));font-weight:800}
-.ritual-progress{height:7px;border-radius:999px;background:color-mix(in srgb,var(--green) 10%,var(--paper));overflow:hidden;margin:0 0 15px;position:relative;z-index:1}
-.ritual-progress>span{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--gold),var(--green-2));transition:width .35s ease}
 .ritual-steps{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .ritual-step{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--paper)}
 .ritual-step.done{border-color:color-mix(in srgb,var(--green) 38%,var(--line));background:color-mix(in srgb,var(--green) 6%,var(--paper))}
@@ -205,12 +191,10 @@ html[data-theme="forest"]{--bg:#e5eee7;--paper:#f9fcf8;--ink:#20352b;--muted:#71
 .ritual-step small{display:block;color:var(--muted);font-size:10px;line-height:1.6;margin-top:3px;overflow-wrap:anywhere}
 .ritual-action{flex:0 0 auto;border:1px solid var(--line);border-radius:8px;padding:6px 9px;background:var(--soft);color:var(--ink);font-size:10px;font-weight:700}
 .ritual-step.done .ritual-action{background:var(--green);color:white;border-color:var(--green)}
-.ritual-foot{position:relative;z-index:1;margin:13px 0 0;color:var(--muted);font-size:10px}
 .task-analysis-field{margin:12px 0 5px}
 .task-analysis-field textarea{min-height:145px;line-height:2}
 .task-note-preview{white-space:pre-wrap;overflow-wrap:anywhere;line-height:2;max-height:none;overflow:visible}
 @media(max-width:760px){.ritual-steps{grid-template-columns:1fr}.ritual-step{padding:10px}.ritual-status{margin-inline-start:0}}
-@media(prefers-reduced-motion:reduce){.ritual-fire.is-lit span{animation:none}}
 
 
 /* Editorial surface: a subtle book-cover paper texture and cinematic film-strip details. */
@@ -231,11 +215,6 @@ body:after{opacity:.12;background:
 .hero:after{content:"";position:absolute;inset:15px 18px auto auto;width:118px;height:20px;opacity:.16;transform:rotate(-8deg);background:repeating-linear-gradient(135deg,#fff 0 10px,transparent 10px 20px);pointer-events:none}
 .page-head h2{letter-spacing:-.25px}
 .panel,.stat,.auth-card,.film-record{border-radius:13px}
-.streak-week{position:relative;z-index:1;display:flex;gap:7px;justify-content:flex-end;margin:-3px 0 14px}
-.streak-day{width:34px;height:42px;border:1px solid var(--line);border-radius:9px;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;color:var(--muted)}
-.streak-day span{font-size:9px}.streak-day b{font-size:13px;line-height:1.3}
-.streak-day.done{border-color:color-mix(in srgb,var(--gold) 55%,var(--line));background:color-mix(in srgb,var(--gold) 13%,var(--paper));color:var(--green)}
-.streak-day.today{outline:2px solid color-mix(in srgb,var(--green) 35%,transparent);outline-offset:1px}
 .ritual-step{align-items:flex-start;flex-direction:column}
 .ritual-step-copy{width:100%}
 .ritual-writing{width:100%;display:flex;flex-direction:column;gap:7px}
@@ -250,8 +229,7 @@ html[data-theme="dark"] .film-metadata,html[data-theme="dark"] .film-overview,ht
 html[data-theme="dark"] .film-genre,html[data-theme="dark"] .film-rating{background:#293a30;color:#e4d49b;border-color:#465a4b}
 html[data-theme="burgundy"] body{background:radial-gradient(ellipse at 12% 8%,rgba(255,255,255,.8),transparent 35%),repeating-linear-gradient(135deg,transparent 0 52px,rgba(86,45,43,.035) 52px 54px,transparent 54px 106px),var(--bg)}
 html[data-theme="navy"] body{background:radial-gradient(ellipse at 12% 8%,rgba(255,255,255,.8),transparent 35%),repeating-linear-gradient(135deg,transparent 0 52px,rgba(38,62,85,.035) 52px 54px,transparent 54px 106px),var(--bg)}
-@media(max-width:760px){.ritual-step{padding:11px}.streak-week{justify-content:flex-start}.ritual-writing textarea{min-height:170px}}
-@media(prefers-reduced-motion:reduce){.ritual-fire.is-lit span{animation:none}}
+@media(max-width:760px){.ritual-step{padding:11px}.ritual-writing textarea{min-height:170px}}
 
 </style>
 <link rel="stylesheet" href="./cinema.css">
@@ -312,6 +290,7 @@ html[data-theme="navy"] body{background:radial-gradient(ellipse at 12% 8%,rgba(2
       <div class="hero"><div class="hero-kicker">دفتر پژوهشی شخصی · نسخهٔ فارسی</div><div class="hero-title">تاریخ سینما</div><p>مطالعهٔ منظم متن، تماشای هدفمند فیلم‌ها و ثبت تحلیل‌های مستند.</p><div class="hero-meta"><span>Film History: An Introduction</span><span>ویرایش دوم · ۲۰۰۳</span><span>ترجمهٔ روبرت صافاریان</span><span>۱۰۰۴ صفحهٔ چاپی</span></div><div class="row" style="justify-content:space-between;margin-top:17px"><span style="font-size:11px">پیشرفت صفحات یکتا</span><strong id="dashPercent">۰٪</strong></div><div class="progress-track"><div id="dashFill" class="progress-fill"></div></div><div id="progressHint" class="muted" style="color:#d7e0d6;margin-top:8px"></div></div>
       <div class="dashboard-links"><button class="btn primary" data-go="chapters" type="button">مرور فصل‌های کتاب</button><button class="btn" data-go="sessions" type="button">ثبت جلسهٔ مطالعه</button></div>
       <div class="stats"><div class="stat"><small>صفحات یکتای ثبت‌شده</small><strong id="statPages">۰</strong></div><div class="stat"><small>جلسات مطالعه</small><strong id="statSessions">۰</strong></div><div class="stat"><small>فصل‌های تکمیل‌شده</small><strong id="statChapters">۰</strong></div><div class="stat"><small>فیلم‌های تماشا‌شده</small><strong id="statFilms">۰</strong></div></div>
+      <section id="dashboardStreak" class="panel streak-dashboard" aria-label="خلاصهٔ استریک" hidden></section>
       <div class="panel"><div class="panel-head"><h3>آخرین فعالیت‌ها</h3></div><div id="recentList" class="list"><div class="empty">هنوز فعالیتی ثبت نشده است.</div></div></div>
       <details class="panel progress-settings"><summary>تنظیم مبنای محاسبه پیشرفت</summary><div><form id="pageTotalForm" class="row"><div class="field" style="flex:1;min-width:180px"><label for="pageTotal">تعداد صفحات چاپی قابل مطالعه</label><input id="pageTotal" type="number" min="1" required value="1004"></div><button class="btn primary" type="submit">ذخیره مبنا</button></form><p class="muted">مبنای فعلی کل ۱۰۰۴ صفحهٔ چاپی است؛ مقدمه، ۲۹ فصل، نتیجه‌گیری، کتاب‌نامه، واژه‌نامه و نمایه همگی در محاسبهٔ پیشرفت لحاظ می‌شوند.</p></div></details>
       <div class="panel"><div class="panel-head"><h3>یادآوری مطالعه</h3></div><p class="muted">هر جلسه را با شماره صفحات چاپی کتاب ثبت کن. شماره صفحات فایل PDF با شماره صفحات چاپی یکی فرض نمی‌شود.</p></div>
@@ -346,7 +325,10 @@ html[data-theme="navy"] body{background:radial-gradient(ellipse at 12% 8%,rgba(2
       <div class="tmdb-credit"><img src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue.svg" alt="TMDB" loading="lazy"><div><strong>اطلاعات تکمیلی از TMDB</strong><p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p><a href="https://www.themoviedb.org" target="_blank" rel="noopener">The Movie Database</a> · <a href="https://www.themoviedb.org/about/logos-attribution" target="_blank" rel="noopener">راهنمای نشان و انتساب TMDB</a></div></div>
     </section>
     <section id="page-plan" class="page hidden"><div class="page-head"><div><h2>برنامه روزانه</h2><p>برنامه مطالعه، تماشای فیلم و مرور یادداشت‌ها</p></div></div>
-      <div id="dailyRitual" class="daily-ritual" aria-live="polite"></div>
+      <section class="panel streak-overview" id="streakOverview" aria-label="وضعیت استریک"></section>
+      <div id="dailyRitual" class="daily-ritual"></div>
+      <section class="panel streak-section" id="streakCalendar" aria-label="تقویم استریک"></section>
+      <section class="panel streak-section" id="streakGoal" aria-label="هدف استریک"></section>
       <div class="panel"><div class="panel-head"><h3>ثبت برنامه روز</h3></div><form id="planForm"><div class="grid"><div class="field"><label for="planDate">تاریخ</label><input id="planDate" type="date" required></div><div class="field"><label for="planMinutes">هدف زمانی (دقیقه)</label><input id="planMinutes" type="number" min="1"></div><div class="field full"><label for="planReflection">هدف و تمرکز روز</label><textarea id="planReflection" placeholder="امروز چه بخشی را می‌خوانی و روی چه پرسشی تمرکز می‌کنی؟"></textarea></div></div><button class="btn primary" type="submit">ذخیره برنامه روز</button></form></div>
       <div class="panel"><div class="panel-head"><h3>افزودن فعالیت به برنامه</h3></div><form id="taskForm"><div class="grid"><div class="field"><label for="taskDate">تاریخ برنامه</label><input id="taskDate" type="date" required></div><div class="field"><label for="taskType">نوع فعالیت</label><select id="taskType"><option value="reading">مطالعه کتاب</option><option value="film">تماشای فیلم</option><option value="review">مرور</option><option value="writing">نوشتن و تحلیل</option><option value="research">پژوهش تکمیلی</option></select></div><div class="field full"><label for="taskTitle">عنوان فعالیت</label><input id="taskTitle" required placeholder="مثلاً مطالعه صفحات ۲۵ تا ۴۰"></div><div class="field"><label for="taskChapter">فصل</label><select id="taskChapter"><option value="">بدون فصل</option></select></div><div class="field"><label for="taskFilmSearch">جست‌وجوی فیلم مرتبط</label><input id="taskFilmSearch" type="search" placeholder="عنوان فیلم را بنویس…"><small id="taskFilmSearchStatus" class="muted">برای سبک ماندن فرم، نتایج پس از جست‌وجو نمایش داده می‌شوند.</small><select id="taskFilm"><option value="">بدون فیلم</option></select></div><div class="field"><label for="taskPageStart">از صفحه</label><input id="taskPageStart" type="number" min="1"></div><div class="field"><label for="taskPageEnd">تا صفحه</label><input id="taskPageEnd" type="number" min="1"></div><div class="field"><label for="taskMinutes">مدت برنامه (دقیقه)</label><input id="taskMinutes" type="number" min="1"></div></div><button class="btn primary" type="submit">افزودن فعالیت</button></form></div>
       <div class="panel"><div class="panel-head"><h3>برنامه‌های ثبت‌شده</h3></div><div id="planList" class="list"><div class="empty">برنامه‌ای ثبت نشده است.</div></div></div>
@@ -387,6 +369,7 @@ html[data-theme="navy"] body{background:radial-gradient(ellipse at 12% 8%,rgba(2
   </div>
 </div>
 
+<script src="./streak.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
 <script>
 'use strict';
@@ -445,6 +428,12 @@ function showAuth(session) {
   const user = session?.user || null;
   const changed = (user?.id || null) !== (state.user?.id || null);
   state.user = user;
+  if(changed){
+    for(const id of ['dashboardStreak','streakOverview','streakCalendar','streakGoal','dailyRitual']){
+      $(id).replaceChildren();
+    }
+    $('dashboardStreak').hidden=true;
+  }
   $('passwordRecoveryView').classList.add('hidden');
   $('authView').classList.toggle('hidden',!!user);
   $('appView').classList.toggle('hidden',!user);
@@ -625,6 +614,16 @@ async function fetchFilmCatalog(){
   return {data:[...(first.data||[]),...pages.flatMap(page=>page.data||[])],error:null};
 }
 
+async function fetchRoutineHistory(query) {
+  const pageSize=500, data=[];
+  for(let offset=0;;offset+=pageSize){
+    const page=await query().order('id').range(offset,offset+pageSize-1);
+    if(page.error)return page;
+    data.push(...page.data);
+    if(page.data.length<pageSize)return {data,error:null};
+  }
+}
+
 async function loadAll(options={}) {
   if (!state.user || !client) return;
   if (loadingPromise) return loadingPromise;
@@ -644,8 +643,8 @@ async function loadAll(options={}) {
       refreshCatalog?fetchFilmCatalog():Promise.resolve({data:state.films,error:null}),
       refreshCatalog?client.from('film_mentions').select('*').order('page_number'):Promise.resolve({data:state.mentions,error:null}),
       client.from('film_user_records').select('*').eq('user_id',uid).order('created_at',{ascending:false}),
-      client.from('daily_study_plans').select('*').eq('user_id',uid).order('plan_date',{ascending:false}),
-      client.from('daily_study_tasks').select('*').order('sort_order')
+      fetchRoutineHistory(()=>client.from('daily_study_plans').select('*').eq('user_id',uid).order('plan_date',{ascending:false})),
+      fetchRoutineHistory(()=>client.from('daily_study_tasks').select('*').order('sort_order'))
     ]);
     const failed=queries.find(q=>q.error);
     if(failed) throw failed.error;
@@ -1037,39 +1036,22 @@ window.revealFilmRecord=async function(filmId){
   try{await ensureFilmDetails([filmId]);}catch(_){return;}
   if(!$('page-films').classList.contains('hidden')&&window.filmRenderDirty)renderFilms();
 };
-function dateShift(iso,days){
-  const parts=String(iso).split('-').map(Number);
-  return new Date(Date.UTC(parts[0],parts[1]-1,parts[2]+days)).toISOString().slice(0,10);
-}
 function dailyRoutineStats(){
-  const required=['reading','film','writing'],byDate=new Map();
-  for(const task of state.tasks){
-    if(!required.includes(task.task_type)||task.status!=='completed')continue;
-    const plan=state.plans.find(p=>String(p.id)===String(task.plan_id));
-    if(!plan)continue;
-    if(!byDate.has(plan.plan_date))byDate.set(plan.plan_date,new Set());
-    byDate.get(plan.plan_date).add(task.task_type);
-  }
-  const doneDays=new Set([...byDate].filter(([,types])=>required.every(type=>types.has(type))).map(([date])=>date));
-  const today=localToday();
-  let cursor=doneDays.has(today)?today:dateShift(today,-1),current=0;
-  while(doneDays.has(cursor)){current++;cursor=dateShift(cursor,-1);}
-  let best=0,run=0,previous=null;
-  for(const day of [...doneDays].sort()){
-    run=previous&&dateShift(previous,1)===day?run+1:1;
-    best=Math.max(best,run);previous=day;
-  }
-  return {current,best,doneToday:doneDays.has(today),doneDays};
+  return calculateStreak(state.plans, state.tasks, localToday());
 }
 function renderDailyRitual(){
   const root=$('dailyRitual');if(!root)return;
-  const today=localToday(),plan=state.plans.find(p=>p.plan_date===today);
+  const stats=dailyRoutineStats(), today=stats.today;
+  renderStreak(stats);
+  $('dashboardStreak').hidden=false;
+  const plan=state.plans.find(p=>p.plan_date===today);
   const dayTasks=plan?state.tasks.filter(t=>String(t.plan_id)===String(plan.id)):[];
-  const types=['reading','film','writing'];
+  const types=streakTypes;
   const labels={reading:'مطالعه سه صفحه',film:'تماشای یک فیلم',writing:'ثبت تحلیل و نظر شخصی'};
-  const taskMap=Object.fromEntries(types.map(type=>[type,dayTasks.find(t=>t.task_type===type)]));
-  const done=types.filter(type=>taskMap[type]&&taskMap[type].status==='completed').length;
-  const stats=dailyRoutineStats(),complete=done===3;
+  const taskMap=Object.fromEntries(types.map(type=>[type,dayTasks.find(t=>t.task_type===type&&t.status==='completed') || dayTasks.find(t=>t.task_type===type)]));
+  const done=stats.byDate.get(today)?.size||0;
+  const draft=root.querySelector('[data-ritual-notes]');
+  const draftText=draft && draft.value!==draft.defaultValue && draft.dataset.ritualNotes===String(taskMap.writing?.id) ? draft.value : null;
   function detail(type){
     const task=taskMap[type];if(!task)return 'برای امروز تعریف نشده';
     if(type==='reading'&&task.page_start)return 'صفحات '+fa(task.page_start)+' تا '+fa(task.page_end);
@@ -1077,28 +1059,19 @@ function renderDailyRitual(){
     if(type==='writing')return task.notes&&task.notes.trim()?'تحلیل ذخیره شده است؛ می‌توانی آن را ویرایش کنی.':'نظر و تحلیل خودت را در کادر زیر بنویس.';
     return task.title;
   }
-  const week=Array.from({length:7},(_,i)=>dateShift(today,i-6));
-  const dayNames=['ی','د','س','چ','پ','ج','ش'];
-  const weekHtml=week.map((date,i)=>'<div class="streak-day '+(stats.doneDays.has(date)?'done':'')+(date===today?' today':'')+'"><span>'+dayNames[(new Date(date+'T12:00:00').getDay()+6)%7]+'</span><b>'+(stats.doneDays.has(date)?'🔥':'·')+'</b></div>').join('');
   root.innerHTML=
-    '<div class="ritual-top">'+
-      '<div class="ritual-fire '+(complete?'is-lit':'')+'" aria-label="'+(complete?'استریک امروز کامل شد':'استریک امروز در انتظار تکمیل')+'"><span aria-hidden="true">🔥</span></div>'+
-      '<div><div class="ritual-title">روال روزانه مطالعه</div>'+
-      '<div class="ritual-count"><strong>'+fa(stats.current)+'</strong><span>روز استریک فعلی</span><span>· رکورد: '+fa(stats.best)+' روز</span></div>'+
-      '<div class="ritual-subtitle">سه صفحه از کتاب + یک فیلم مرتبط + تحلیل شخصی</div></div>'+
-      '<div class="ritual-status '+(complete?'done':'')+'">'+(complete?'امروز کامل شد ✓':'پیشرفت امروز: '+fa(done)+' از ۳')+'</div>'+
-    '</div>'+
-    '<div class="streak-week" aria-label="هفت روز اخیر">'+weekHtml+'</div>'+
-    '<div class="ritual-progress"><span style="width:'+(done/3*100)+'%"></span></div>'+
+    '<div class="streak-heading"><h3>فعالیت‌های امروز</h3><span>'+fa(done)+' از ۳</span></div>'+
+    '<progress max="3" value="'+done+'" aria-label="پیشرفت فعالیت‌های امروز"></progress>'+
     '<div class="ritual-steps">'+types.map(type=>{
       const task=taskMap[type],isDone=task&&task.status==='completed';
       const action=type==='writing'
         ?(task?'<div class="ritual-writing"><textarea data-ritual-notes="'+task.id+'" rows="5" placeholder="تحلیل روایت، ساختار، تعارض، شخصیت‌پردازی، میزانسن، تدوین و ارتباط فیلم با مباحث فصل را اینجا کامل بنویس…">'+esc(task.notes||'')+'</textarea><button type="button" class="ritual-action ritual-save-analysis" data-ritual-save-analysis="'+task.id+'">'+(isDone?'ذخیره و به‌روزرسانی تحلیل':'ذخیره تحلیل و تکمیل')+'</button></div>':'')
         :(task?'<button type="button" class="ritual-action" data-ritual-complete="'+task.id+'" '+(isDone?'disabled':'')+'>'+(isDone?'✓ انجام شد':'ثبت انجام')+'</button>':'');
       return '<div class="ritual-step '+(isDone?'done':'')+'"><div class="ritual-step-copy"><strong>'+labels[type]+'</strong><small>'+esc(detail(type))+'</small></div>'+action+'</div>';
-    }).join('')+'</div>'+
-    '<p class="ritual-foot">'+(complete?'آتش امروز روشن است؛ هر سه فعالیت ثبت شده‌اند و این روز به استریک اضافه شده.':'با ثبت هر سه فعالیت، شعله امروز روشن می‌شود و یک روز به استریک اضافه خواهد شد.')+'</p>';
+    }).join('')+'</div>';
+  if(draftText!==null)root.querySelector('[data-ritual-notes]').value=draftText;
 }
+
 async function setDailyTaskStatus(taskId,status){
   const task=state.tasks.find(t=>String(t.id)===String(taskId));if(!task)return;
   const plan=state.plans.find(p=>String(p.id)===String(task.plan_id));
@@ -1132,14 +1105,19 @@ async function setDailyTaskStatus(taskId,status){
     if(saved.error)toast('فیلم تکمیل شد اما ثبت خودکار تاریخ تماشا ناموفق بود: '+saved.error.message);
   }
   await loadAll();
-  if(dailyRoutineStats().doneToday)toast('روال امروز کامل شد؛ یک روز به استریک اضافه شد.');
+  if(status==='completed' && studyDate===localToday() && dailyRoutineStats().doneToday)toast('فعالیت ثبت شد؛ برنامهٔ امروز کامل است.');
   else toast(status==='completed'?'فعالیت روزانه ثبت شد.':'وضعیت فعالیت به‌روزرسانی شد.');
 }
 $('dailyRitual').addEventListener('click',async event=>{
   const completeButton=event.target.closest('[data-ritual-complete]');
   if(completeButton){
     const task=state.tasks.find(t=>String(t.id)===String(completeButton.dataset.ritualComplete));
-    if(task&&task.status!=='completed')await setDailyTaskStatus(task.id,'completed');
+    if(task&&task.status!=='completed'){
+      completeButton.disabled=true;
+      try{await setDailyTaskStatus(task.id,'completed');}
+      catch(error){toast('به‌روزرسانی فعالیت ناموفق بود: '+error.message);}
+      finally{if(completeButton.isConnected)completeButton.disabled=false;}
+    }
     return;
   }
   const saveButton=event.target.closest('[data-ritual-save-analysis]');
@@ -1152,14 +1130,24 @@ $('dailyRitual').addEventListener('click',async event=>{
     const patch={notes,status:'completed'};
     const {error}=await client.from('daily_study_tasks').update(patch).eq('id',id);
     if(error){toast('ذخیره تحلیل ناموفق بود: '+error.message);saveButton.disabled=false;return;}
-    await loadAll();
-    toast(dailyRoutineStats().doneToday?'روال امروز کامل شد؛ شعله استریک روشن شد.':'تحلیل ذخیره و فعالیت تکمیل شد.');
+    area.defaultValue=notes;
+    try{
+      await loadAll();
+      toast(dailyRoutineStats().doneToday?'تحلیل ذخیره شد؛ امروز کامل است.':'تحلیل ذخیره و فعالیت تکمیل شد.');
+    }catch(error){toast('تحلیل ذخیره شد؛ همگام‌سازی ناموفق بود: '+error.message);}
+    finally{if(saveButton.isConnected)saveButton.disabled=false;}
   }
 });
 function renderPlans(){
   renderDailyRitual();
-  $('planList').innerHTML=state.plans.length?[...state.plans].map(p=>{
-    const tasks=state.tasks.filter(t=>String(t.plan_id)===String(p.id));
+  const byPlan=new Map();
+  for(const task of state.tasks){
+    const id=String(task.plan_id);
+    if(!byPlan.has(id))byPlan.set(id,[]);
+    byPlan.get(id).push(task);
+  }
+  $('planList').innerHTML=state.plans.length?state.plans.map(p=>{
+    const tasks=byPlan.get(String(p.id))||[];
     const taskHtml=tasks.map(t=>{
       const typeLabel=({reading:'مطالعه',film:'تماشای فیلم',review:'مرور',writing:'تحلیل‌نویسی',research:'پژوهش'})[t.task_type]||'فعالیت';
       const meta=typeLabel+(t.planned_minutes?' · '+fa(t.planned_minutes)+' دقیقه':'')+(t.page_start?' · صفحات '+fa(t.page_start)+'–'+fa(t.page_end):'');

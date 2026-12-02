@@ -208,8 +208,8 @@ html[data-theme="dark"] :is(.item, .chapter-block, .study-section, .reading-part
 }
 html[data-theme="dark"] .reading-part[open] > summary { background: var(--soft); }
 html[data-theme="dark"] :is(.stat strong, .chapter-sections > summary, .study-section-name,
-.reading-part-meta, .film-book-refs strong, .extraction-note strong, .fulltext-open, .ritual-count strong,
-.ritual-status.done, .streak-day.done, .tmdb-credit a) { color: var(--cinema-gold); }
+.reading-part-meta, .film-book-refs strong, .extraction-note strong, .fulltext-open,
+.tmdb-credit a) { color: var(--cinema-gold); }
 html[data-theme="dark"] :is(.film-book-refs, .side-title, .sync-line, .text-btn:not(.del)) { color: var(--muted); }
 html[data-theme="dark"] .film-book-refs { border-color: var(--line); }
 html[data-theme="dark"] .chapter-no { color: var(--cinema-gold); background: var(--soft); border-color: var(--line); }
@@ -297,4 +297,81 @@ html[data-theme="dark"] :is(.dashboard-links .btn.primary, .auth-card .btn.prima
 .film-record {
   content-visibility: auto;
   contain-intrinsic-size: auto 420px;
+}
+
+.streak-dashboard:not([hidden]), .streak-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+.streak-dashboard h3, .streak-heading h3 { margin: 0; font-size: 16px; }
+.streak-dashboard p, .streak-heading p { margin: 2px 0 0; }
+.streak-dashboard p span, .streak-meta { font-size: 12px; }
+.streak-overview {
+  border-inline-start: 3px solid var(--cinema-gold, var(--gold));
+  background: linear-gradient(145deg, color-mix(in srgb, var(--paper) 93%, var(--gold)), var(--paper));
+}
+.streak-badge {
+  border-radius: 999px;
+  padding: 5px 12px;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+.streak-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-block: 16px;
+}
+.streak-metrics div {
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  min-width: 0;
+}
+.streak-metrics small { display: block; font-size: 11px; }
+.streak-metrics strong { display: block; font-size: clamp(20px, 3vw, 32px); line-height: 1.5; }
+.streak-metrics strong span { font-size: 11px; font-weight: 500; }
+.streak-message { margin-block: 8px; font-size: 13px; font-weight: 700; }
+.streak-rules { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 8px; font-size: 12px; }
+.streak-rules summary { cursor: pointer; }
+.streak-rules p { margin: 6px 0; }
+.streak-nav { display: flex; gap: 6px; }
+.streak-nav button { min-height: 36px; }
+.streak-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin-block: 12px; }
+.streak-weekday { text-align: center; font-size: 11px; color: var(--muted); }
+.streak-cell {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  min-height: 48px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.2;
+}
+.streak-cell small { font-size: 10px; }
+.streak-cell.level-1, .streak-cell.level-2 { background: color-mix(in srgb, var(--paper) 82%, #be9344); }
+.streak-cell.level-3 { background: #d7bc73; color: #242111; border-color: #9c7537; }
+.streak-cell[aria-pressed=true] { outline: 2px solid currentColor; outline-offset: -3px; }
+.streak-cell[aria-current=date] strong { text-decoration: underline; text-underline-offset: 3px; }
+.streak-cell.future { background: transparent; opacity: .48; }
+.streak-detail { margin-top: 12px; padding: 10px; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; font-size: 12px; }
+.streak-detail ul { margin: 6px 0 0; padding: 0; list-style: none; display: flex; gap: 5px 12px; flex-wrap: wrap; }
+.streak-detail li::before { content: '○ '; }
+.streak-detail li.complete::before { content: '✓ '; }
+#streakGoal progress, #dailyRitual progress { display: block; margin-block: 12px; width: 100%; height: 9px; accent-color: #ba964d; }
+#streakGoal p { margin: 0; font-size: 12px; }
+@media (max-width: 620px) {
+  .streak-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .streak-dashboard .btn { min-height: 44px; }
 }
