@@ -233,12 +233,19 @@ html[data-theme="navy"] body{background:radial-gradient(ellipse at 12% 8%,rgba(2
 
 </style>
 <link rel="stylesheet" href="./cinema.css">
+<link rel="stylesheet" href="./museum.css">
 </head>
 <body>
+<main id="museum" hidden aria-label="موزهٔ تاریخ سینما">
+  <header class="museum-bar"><a href="#museum">موزهٔ تاریخ سینما</a><a href="#dashboard">ورود مستقیم به دفتر ↗</a></header>
+  <div id="museumScene"></div>
+  <dialog id="exhibit"><form method="dialog"><button autofocus>بستن ×</button></form><div id="exhibitBody"></div></dialog>
+</main>
+<script src="./museum.js"></script>
 <div class="shell">
 <header class="topbar">
   <div class="brand"><img class="brand-mark" src="assets/cinema-history-mark.svg" alt="نشان دفتر تاریخ سینما"><div><h1>دفتر تاریخ سینما</h1><p>دفتر پژوهشی · ترجمهٔ فارسی · ویرایش دوم</p></div></div>
-  <div class="header-tools">
+  <div class="header-tools"><a href="#museum" class="btn">بازدید از موزه</a>
     <button id="installCinema" class="btn install-cinema" type="button" hidden>نصب برنامه</button>
     <button id="openAccount" class="btn" type="button">حساب و تنظیمات</button>
   </div>
