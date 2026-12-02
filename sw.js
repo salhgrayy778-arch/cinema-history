@@ -1,4 +1,4 @@
-const cacheName = 'cinema-history-shell-v7';
+const cacheName = 'cinema-history-shell-v8';
 const root = new URL(self.registration.scope);
 const offlinePage = new URL('offline.html', root).href;
 const shellAssets = [
@@ -6,9 +6,7 @@ const shellAssets = [
   new URL('index.html', root).href,
   offlinePage,
   new URL('cinema.css', root).href,
-  ...['museum.css','museum.js','assets/room-0.webp','assets/room-1.webp','assets/room-2.webp'].map(path => new URL(path, root).href),
-  new URL('assets/screening-hall.webp', root).href,
-  new URL('assets/cinema-objects.webp', root).href,
+  new URL('assets/cinema-noir.webp', root).href,
   new URL('cinema-ui.js', root).href,
   new URL('streak.js', root).href,
   new URL('pwa.js', root).href,
