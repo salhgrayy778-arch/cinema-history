@@ -380,3 +380,141 @@ html[data-theme="dark"] :is(.dashboard-links .btn.primary, .auth-card .btn.prima
 .film-choice button {min-height:44px;text-align:start}
 .film-choice-list {display:grid;gap:4px;max-height:210px;overflow:auto}
 .film-choice summary {cursor:pointer;font-weight:700}
+
+/* Monochrome graphite interface */
+:root {
+  --bg:#050505;
+  --paper:#111;
+  --soft:#191919;
+  --ink:#f2f2f2;
+  --muted:#aaa;
+  --green:#141414;
+  --green-2:#222;
+  --gold:#ddd;
+  --line:#393939;
+  --cinema-deep:#050505;
+  --cinema-gold:#e5e5e5;
+  --red:#bdbdbd;
+  color-scheme:dark;
+}
+html,body {background-color:#050505;color:#f2f2f2}
+body {
+  background-image:linear-gradient(180deg,#030303b5,#030303d9),url('./assets/cinema-noir.webp')!important;
+  background-position:center 42%;
+  background-size:cover;
+  background-attachment:fixed;
+}
+body::before {
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+  opacity:1;
+  background:linear-gradient(90deg,#0009,transparent 50%,#0009),linear-gradient(180deg,#0008,transparent 35%,#000b);
+}
+body::after {display:none!important}
+.shell {position:relative;z-index:1;max-width:1480px}
+.topbar,.sidebar,.mobile-nav,.page-head,.panel,.stat,.auth-card,.film-record,
+.daily-ritual,.reading-part,.chapter-block,.study-section,.item,.theme-control,
+.film-pagination,.streak-overview,.streak-dashboard,.streak-section {
+  color:#eee;
+  background:#0b0b0bf2;
+  border:1px solid #373737;
+  box-shadow:0 12px 34px #0008;
+}
+.topbar {
+  border-radius:12px;
+  padding:12px 18px;
+  border-bottom-color:#555;
+}
+.brand h1,.page-head h2,.panel h3,.item-title,.chapter-title {color:#f5f5f5}
+.brand p,.page-head p,.page-head .sync-line,.muted,.item-meta {color:#aaa}
+.sidebar {
+  background:#090909f5;
+  border-radius:12px;
+  backdrop-filter:blur(14px);
+}
+.sidebar .side-title,.sidebar .sidebar-foot {color:#a7a7a7}
+.nav button,.mobile-tab {color:#c7c7c7}
+.nav button:hover,.nav button.active,.mobile-tab.active {
+  color:#080808;
+  background:#dedede;
+  border-color:#dedede;
+}
+.main>.page>.page-head {
+  background:#0a0a0af2;
+  color:#f3f3f3;
+  border-inline-start:3px solid #aaa;
+  border-radius:10px;
+}
+.panel,.stat,.auth-card,.daily-ritual,.streak-overview,.streak-section {
+  border-radius:13px;
+}
+.stat {border-top:1px solid #555}
+.hero,.main .hero,#page-dashboard .hero {
+  color:#f4f4f4;
+  border:1px solid #565656;
+  border-radius:16px;
+  background:linear-gradient(90deg,#000d,#070707a8),url('./assets/cinema-noir.webp') center 55% / cover!important;
+}
+.hero::before,.hero::after {display:none!important}
+.hero p,.hero .muted,.hero-meta span {color:#d2d2d2}
+.hero-meta span {border-color:#555;background:#090909c9}
+.progress-track,.ritual-progress {background:#292929}
+.progress-fill,.ritual-progress>span {background:linear-gradient(90deg,#888,#eee)}
+.btn {
+  color:#eee;
+  background:#151515;
+  border-color:#4a4a4a;
+}
+.btn:hover {background:#262626}
+.btn.primary,.dashboard-links .btn.primary {
+  color:#0a0a0a;
+  background:#e2e2e2;
+  border-color:#e2e2e2;
+}
+.btn.danger,.text-btn.del {color:#c4c4c4}
+input,textarea,select {
+  color:#f2f2f2;
+  background:#101010;
+  border-color:#484848;
+}
+input::placeholder,textarea::placeholder {color:#858585}
+input:focus,textarea:focus,select:focus {border-color:#aaa;box-shadow:0 0 0 3px #ffffff18}
+.reading-part,.chapter-block,.study-section,.reading-special,.item {
+  background:#101010;
+  border-color:#353535;
+}
+.reading-part>summary,.reading-part[open]>summary {
+  color:#eee;
+  background:#171717;
+}
+.chapter-no,.chapter-title,.study-section-name,.reading-part-meta,
+.streak-metrics strong,.stat strong,.streak-count strong {color:#eee}
+.pill,.reading-status,.film-genre,.film-rating,.streak-badge {
+  color:#e4e4e4;
+  background:#202020;
+  border:1px solid #414141;
+}
+.notice,.notice.success,.notice.error {color:#dedede;background:#151515;border-color:#404040}
+.film-poster img,.brand-mark,.tmdb-credit img {filter:grayscale(1)}
+.film-poster {background:#161616}
+.streak-overview,.streak-calendar-grid,.streak-detail {background:#0d0d0d}
+.streak-cell,.streak-detail {color:#eee;background:#161616;border-color:#444}
+.streak-cell.level-1,.streak-cell.level-2 {background:#303030}
+.streak-cell.level-3 {color:#080808;background:#ddd;border-color:#fff}
+#streakGoal progress,#dailyRitual progress {accent-color:#ddd}
+.theme-control select {color:#eee!important}
+.auth-card::before {
+  background:linear-gradient(#0008,#0008),url('./assets/cinema-noir.webp') center 43% / cover!important;
+}
+#toast {color:#f5f5f5;background:#181818;border:1px solid #555}
+::selection {color:#080808;background:#ddd}
+@media(max-width:900px) {
+  body {background-attachment:scroll;background-position:54% center}
+  .sidebar,.mobile-nav {background:#080808f8}
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
