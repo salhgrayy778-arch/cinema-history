@@ -422,7 +422,7 @@ async function ensureDailyRoutine(){
   let plan=state.plans.find(p=>p.plan_date===today);
   if(!plan){
     const created=await client.from('daily_study_plans').upsert({user_id:state.user.id,plan_date:today,target_minutes:210,reflection:'الگوی روزانه: سه صفحه از کتاب، تماشای یک فیلم مرتبط با فصل و ثبت تحلیل نوشتاری. با تکمیل هر سه فعالیت، استریک آن روز ثبت می‌شود.'},{onConflict:'user_id,plan_date'}).select('*').single();
-    if(created.error)throw created.error;plan=created.data;
+    if(created.error)throw created.error;plan=created.data;state.plans.push(plan);
   }
   const existing=state.tasks.filter(t=>String(t.plan_id)===String(plan.id));
   const missing=['reading','film','writing'].filter(type=>!existing.some(t=>t.task_type===type));
@@ -435,9 +435,10 @@ async function ensureDailyRoutine(){
     if(type==='film')return {plan_id:plan.id,task_type:'film',title:'فیلم امروز را انتخاب کن',chapter_id:chapter?.id||null,film_id:null,planned_minutes:120,sort_order:2};
     return {plan_id:plan.id,task_type:'writing',title:'تحلیل شخصی فیلم امروز',chapter_id:chapter?.id||null,film_id:null,planned_minutes:45,sort_order:3};
   });
-  const inserted=await client.from('daily_study_tasks').insert(rows);
+  const inserted=await client.from('daily_study_tasks').insert(rows).select('*');
   if(inserted.error)throw inserted.error;
-  await loadAll();
+  state.tasks.push(...(inserted.data||[]));
+  renderPlans();
 }
 async function initializeUser(userId) {
   if (!state.user || state.user.id !== userId || lastLoadedUserId === userId) return;
@@ -500,11 +501,17 @@ async function loadAll(options={}) {
       refreshCatalog?client.from('film_mentions').select('*').order('page_number'):Promise.resolve({data:state.mentions,error:null}),
       client.from('film_user_records').select('*').eq('user_id',uid).order('created_at',{ascending:false}),
       fetchRoutineHistory(()=>client.from('daily_study_plans').select('*').eq('user_id',uid).order('plan_date',{ascending:false})),
-      fetchRoutineHistory(()=>client.from('daily_study_tasks').select('*').order('sort_order'))
+      // Limit routine rows to this user's plans at the Data API query itself;
+      // the task table intentionally has no user_id column.
+      fetchRoutineHistory(()=>client.from('daily_study_tasks')
+        .select('*, daily_study_plans!inner(user_id)')
+        .eq('daily_study_plans.user_id',uid)
+        .order('sort_order'))
     ]);
     const failed=queries.find(q=>q.error);
     if(failed) throw failed.error;
-    [state.book,state.settings,state.chapters,state.chapterSections,state.progress,state.sessions,state.notes,state.terms,state.films,state.mentions,state.filmRecords,state.plans,state.tasks]=queries.map(q=>q.data || []);
+    [state.book,state.settings,state.chapters,state.chapterSections,state.progress,state.sessions,state.notes,state.terms,state.films,state.mentions,state.filmRecords,state.plans]=queries.slice(0,12).map(q=>q.data || []);
+    state.tasks=(queries[12].data||[]).map(({daily_study_plans,...task})=>task);
     if(refreshCatalog){filmDetailsGeneration++;filmDetailsCache.clear();filmDetailsPending.clear();filmDetailsViewKey='';window.filmRenderDirty=true;rebuildFilmIndexes();}
     if (!state.book) throw new Error('رکورد کتاب در جدول books پیدا نشد.');
     $('appView').dataset.loadedUser = uid;
