@@ -1,11 +1,11 @@
-const cacheName = 'cinema-history-shell-v9';
+const cacheName = 'cinema-history-shell-v10';
 const root = new URL(self.registration.scope);
 const offlinePage = new URL('offline.html', root).href;
 const shellAssets = [
   root.href,
   new URL('index.html', root).href,
   offlinePage,
-  new URL('cinema.css', root).href,
+  new URL('cinema.css?v=a88f658', root).href,
   new URL('cinema-ui.js', root).href,
   new URL('streak.js', root).href,
   new URL('pwa.js', root).href,
